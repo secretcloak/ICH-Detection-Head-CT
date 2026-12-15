@@ -1,0 +1,444 @@
+cq_id,artefact,mimic,image_quality,notes
+0,none,none,good,no artefact or mimic seen at sheet resolution
+1,none,none,good,midline posterior dense focus likely haemorrhage/IVH; pineal calc not separable - low confidence
+2,none,none,good,left hypodense region (old infarct?) - not a hyperdense mimic
+3,none,none,good,
+4,none,none,good,small dense dot on right scalp (skin marker?) outside brain
+5,none,calcification,good,probable pineal calcification; non-contiguous slice sampling
+6,metal,none,fair,series includes chest and neck; dental metal streaks at mouth level only; brain clear
+7,none,calcification,good,bilateral choroid plexus and pineal calcification
+8,streak_beam_hardening,calcification,good,posterior fossa streaks (low confidence); choroid plexus calcification
+9,none,none,good,possible tiny pineal calcification - low confidence
+10,noise,calcification,fair,grainy thin-slice series (moderate confidence); choroid plexus calcification
+11,none,none,good,
+12,none,calcification,good,choroid plexus and probable basal ganglia calcification
+13,none,calcification,good,very dense round left parietal focus over 3 slices - calcified granuloma vs foreign body; moderate confidence
+14,none,calcification,good,pineal region calcification
+15,none,calcification,good,probable pineal calcification - low confidence
+16,none,calcification,good,thin-slice series; choroid plexus calcification
+17,none,calcification,good,choroid plexus calcification
+18,none,none,good,
+19,none,none,fair,"dense falx/interhemispheric line at vertex - could be dural or blood, low confidence; mildly noisy"
+20,none,none,good,
+21,none,none,good,
+22,none,calcification,good,bilateral choroid plexus calcification
+23,none,none,good,paediatric head
+24,none,none,good,
+25,none,calcification,good,choroid plexus calcification
+26,none,none,good,paediatric head
+27,noise,none,fair,"grainy paediatric scan, moderate confidence"
+28,none,none,good,
+29,none,none,good,
+30,streak_beam_hardening,calcification,fair,thin-slice series; streaks across temporal/posterior fossa slices; grainy; choroid plexus calcification
+31,none,calcification,good,paediatric head; pineal calcification
+32,none,calcification,good,vascular (carotid/MCA) and possible basal ganglia calcification
+33,none,none,good,
+34,metal,none,good,dental fillings with streaks at mouth level only; brain clear
+35,none,calcification,good,choroid plexus calcification
+36,none,calcification,good,choroid plexus calcification
+37,none,calcification,good,choroid plexus calcification
+38,none,none,good,
+39,none,calcification,good,choroid plexus calcification
+40,none,calcification,good,"single dense focus near trigone - choroid calcification, low confidence"
+41,other,calcification,fair,dense external objects beside face (leads/clips?) without brain streaks - low confidence; head tilted; choroid plexus calcification
+42,none,none,good,
+43,other,none,poor,wrong coverage: whole-body trauma series with only 2 head slices
+44,none,calcification,good,choroid plexus and basal ganglia calcification
+45,none,calcification,good,choroid plexus calcification
+46,metal,none,fair,dental metal streaks at mouth level; tilted thin-slice series
+47,none,calcification,good,choroid plexus calcification
+48,none,none,good,"dense intraventricular material appears haemorrhagic, not a mimic; external tubing"
+49,none,none,good,
+50,none,none,good,
+51,none,calcification,good,choroid plexus and pineal calcification
+52,none,calcification,good,pineal calcification
+53,none,none,good,
+54,none,calcification,good,choroid plexus calcification; dental fillings without visible streak
+55,none,none,good,
+56,none,none,good,
+57,none,calcification,good,"small choroid plexus calcification, low confidence; external cables"
+58,none,calcification,good,choroid plexus calcification
+59,none,calcification,good,pineal calcification; ventriculomegaly
+60,none,calcification,good,choroid plexus calcification
+61,none,none,good,non-contiguous slice sampling; minor dental density without brain streak
+62,none,none,good,
+63,none,calcification,good,choroid plexus calcification
+64,none,calcification,good,choroid plexus calcification; head tilted
+65,none,calcification,good,choroid plexus calcification
+66,none,none,good,
+67,none,calcification,good,choroid plexus calcification
+68,none,calcification,good,choroid plexus calcification
+69,none,none,good,
+70,none,calcification,good,pineal/choroid and probable falx calcification; posterior scalp swelling
+71,none,calcification,good,"small anterior falx calcification and choroid plexus, low confidence"
+72,none,none,good,
+73,none,none,good,
+74,none,none,good,paediatric head
+75,none,none,good,dense dots on scalp (external objects/scalp haematoma) without streaks
+76,none,none,good,
+77,none,none,good,
+78,none,none,good,
+79,none,none,good,thin-slice series
+80,none,none,good,
+81,none,calcification,good,anterior falx calcification
+82,none,calcification,good,thin-slice series; choroid plexus calcification
+83,none,none,good,
+84,none,calcification,good,choroid plexus calcification
+85,none,calcification,good,pineal calcification
+86,none,calcification,good,"small choroid plexus calcification, low confidence"
+87,none,none,good,
+88,none,none,good,
+89,none,calcification,good,pineal calcification
+90,none,calcification,fair,"head tilted, shoulders in low slices; probable choroid calcification, low confidence"
+91,none,none,good,
+92,none,none,good,
+93,none,calcification,good,choroid plexus calcification
+94,none,calcification,good,pineal and choroid plexus calcification
+95,none,none,good,
+96,other,none,fair,incomplete coverage: vertex not imaged
+97,none,none,good,"external object above vertex in bone window, not affecting brain"
+98,none,none,good,
+99,none,none,good,
+100,none,calcification,good,choroid plexus calcification
+101,none,none,good,
+102,none,calcification,good,"small choroid plexus calcification, low confidence"
+103,none,calcification,good,bilateral basal ganglia (globus pallidus) calcification
+104,none,none,good,
+105,none,calcification,good,choroid plexus calcification
+106,none,calcification,good,"probable falx calcification at vertex, low confidence"
+107,none,none,good,
+108,none,calcification,good,choroid plexus calcification; external tubing
+109,none,dense_vessel_or_dural,good,"vessels/falx/cortex appear bright - possibly contrast-enhanced scan, moderate confidence; choroid calcification also present"
+110,none,calcification,good,choroid plexus calcification
+111,none,none,good,dental fillings in lowest bone-window slices without visible streaking
+112,none,calcification,good,choroid plexus calcification; right frontal scalp soft-tissue swelling
+113,none,none,good,left temporal hyperdense ring-like focus of uncertain nature (not clearly a mimic)
+114,none,none,good,
+115,none,none,good,"dental fillings in lowest slices only, no streaks into brain"
+116,none,none,good,
+117,none,calcification,good,small punctate calcifications (choroid/parenchymal)
+118,none,calcification,good,probable pineal calcification (low confidence)
+119,metal,calcification,good,dental metal starburst on lowest slice only; choroid calcification
+121,none,calcification,good,choroid plexus calcification
+122,none,calcification,good,pineal calcification
+123,none,none,good,
+124,none,calcification,good,"small suprasellar dense dot, probably vascular calcification (low confidence)"
+125,other,none,poor,series is mostly chest/neck; head coverage stops around orbits so most of the brain is missing
+126,none,none,good,dental fillings without visible streaks into brain
+127,metal,none,good,dental metal streaks on lowest (mandible) slices only
+128,none,calcification,good,choroid plexus calcification
+129,metal,none,good,"dental starburst on lowest slices; anterior falx/left frontal hyperdensity, calcification vs blood unclear"
+130,none,none,good,
+131,none,calcification,good,pineal calcification; head tilted in gantry
+132,none,calcification,good,pineal calcification
+133,none,none,good,large right scalp haematoma; small left frontal hyperdense foci of uncertain nature
+134,none,calcification,good,small pineal/choroid calcification
+135,none,none,good,
+136,other,none,poor,whole-body series (thighs to head); head occupies only last few slices
+137,none,calcification,good,pineal calcification
+138,none,none,good,
+139,none,none,good,
+140,none,none,good,"bilateral posterior fossa hyperdensity near occipital bone, uncertain (bone partial volume vs lesion)"
+141,none,none,good,
+142,none,calcification,good,choroid plexus calcification; dental fillings
+143,none,other,good,"dense right occipital lesion also bright on bone window (calcified lesion vs dense haematoma, uncertain); pineal calcification"
+144,none,calcification,good,multiple punctate parenchymal calcifications
+145,none,calcification,good,pineal calcification
+146,none,calcification,good,choroid plexus calcification
+147,none,none,good,
+148,none,calcification,good,choroid/pineal calcification
+149,none,calcification,good,choroid plexus calcification; head tilted
+151,none,calcification,good,choroid/pineal calcification
+152,none,calcification,good,choroid plexus calcification
+153,none,calcification,good,thin-slice series (~330 slices); pineal calcification
+154,none,calcification,good,anterior falx calcification and small pineal calcification
+155,none,none,good,head tilted in gantry
+156,none,calcification,good,"small midline calcification (pineal/suprasellar, low confidence)"
+157,none,calcification,good,choroid plexus calcification (low confidence)
+158,none,none,good,thin-slice series (~290 slices)
+159,none,none,good,"swirly soft material outside left scalp (dressing/hair), does not affect brain"
+160,none,calcification,good,pineal and choroid calcification
+161,none,calcification,good,small choroid calcification (low confidence)
+162,none,calcification,good,pineal calcification
+164,none,calcification,good,choroid plexus calcification
+165,none,none,good,
+166,none,calcification,good,choroid calcification; small external skin marker over left frontal scalp
+167,none,calcification,good,small choroid calcification; dental fillings
+168,none,none,good,head tilted in gantry
+169,metal,calcification,good,dental metal dark streaks on lowest slices only; pineal calcification
+170,none,none,good,dental fillings without streaks into brain
+171,none,calcification,good,pineal calcification
+173,other,none,poor,series is mainly chest/abdomen; head occupies only the last part of the series
+174,none,calcification,good,choroid and suprasellar calcification
+175,none,calcification,good,punctate parenchymal calcifications near vertex
+176,metal,calcification,good,metal/dental streaks on lowest (mouth) slices; dense objects on posterior scalp; pineal calcification
+177,none,calcification,good,pineal and choroid calcification
+178,none,none,good,"external material behind occiput (hair/pillow), not affecting brain"
+179,none,calcification,good,small pineal calcification (low confidence)
+180,none,none,good,
+181,metal,none,good,small metal object at right ear (earring) with local starburst on lowest slices; right scalp swelling
+182,none,calcification,good,suprasellar and pineal calcification
+183,none,none,good,series starts at neck; dental fillings without streaks into brain
+184,none,calcification,good,choroid plexus calcification
+185,none,calcification,good,dense external object behind occiput (hair clip/marker) without streaks; small choroid calcification (low confidence)
+186,none,none,good,
+187,none,calcification,good,pineal calcification
+188,none,none,good,
+190,none,none,good,dental fillings without streaks into brain
+191,none,none,good,dental fillings without streaks into brain
+192,none,calcification,good,choroid plexus calcification
+193,none,calcification,good,small choroid calcification (low confidence)
+194,none,calcification,good,strong gantry/head tilt; midline (pineal) calcification
+195,none,none,good,
+196,none,calcification,good,pineal calcification
+197,other,none,fair,short series (21 slices); vertex not covered
+198,none,calcification,good,small pineal calcification (low confidence)
+199,none,calcification,good,falx calcification near vertex (bright on bone window)
+200,none,calcification,good,choroid plexus calcification
+201,none,none,good,thin-slice series (~250 slices); head tilted
+202,none,none,good,
+203,none,calcification,good,choroid plexus calcification
+204,noise,calcification,fair,thin-slice series (~240 slices) with visibly grainy brain window; choroid calcification
+205,none,none,good,
+206,none,calcification,good,thin-slice series (~190 slices); pineal calcification
+207,none,calcification,good,pineal calcification
+208,none,calcification,good,"small pineal calcification; dense foci along falx near vertex (calcification vs blood, uncertain)"
+209,none,calcification,good,choroid plexus calcification
+210,none,none,good,
+211,streak_beam_hardening,calcification,fair,strongly tilted head; dark streaks across posterior fossa on lower slices; pineal calcification
+212,none,calcification,good,choroid plexus calcification; dental fillings
+213,none,calcification,good,pineal and choroid calcification
+214,none,calcification,good,choroid and falx calcification
+215,none,none,good,
+216,none,none,good,"odd bright table/support arcs on lowest slices, outside the head"
+217,none,calcification,good,pineal calcification
+218,none,none,good,
+219,none,none,good,dental fillings without streaks into brain
+220,none,calcification,good,choroid plexus calcification
+221,none,none,good,
+222,none,calcification,good,choroid plexus calcification
+223,other,calcification,fair,series stops before the vertex (upper convexity not covered); suprasellar/pineal calcification
+224,none,calcification,good,choroid plexus calcification
+225,none,calcification,good,small suprasellar calcification (low confidence)
+226,none,calcification,good,pineal calcification
+227,none,none,good,dental fillings without streaks into brain
+228,none,calcification,good,choroid plexus calcification
+229,none,none,good,
+230,other,none,fair,neck-to-vertex series (~230 slices); streaks across posterior fossa at skull base
+231,metal,calcification,good,dental metal starburst on lowest slices; choroid plexus calcification
+232,none,calcification,good,tilted head; choroid plexus calcification
+233,none,none,good,
+234,none,none,good,
+235,none,calcification,good,pineal calcification
+236,none,none,good,tilted head; dental fillings without streaks into brain
+238,none,calcification,good,choroid plexus calcification
+239,none,calcification,good,choroid plexus calcification
+240,none,none,good,thinner-slice series (~53 slices)
+241,none,none,good,series starts at the neck; head fully covered
+242,none,calcification,good,choroid plexus calcification
+243,none,none,good,
+244,none,calcification,good,choroid plexus calcification
+245,none,none,good,
+246,none,calcification,good,pineal and falx calcification
+247,none,calcification,good,"thinner-slice series (~51); bright suprasellar focus (calcification vs other, low confidence)"
+248,none,calcification,good,choroid plexus calcification
+249,none,none,good,
+250,none,calcification,good,pineal and choroid calcification
+251,none,none,good,series starts at the neck; dental fillings without streaks into brain
+252,none,none,good,
+253,none,calcification,good,choroid plexus calcification
+254,none,calcification,good,pineal calcification
+255,none,calcification,good,choroid plexus calcification
+256,none,none,good,
+257,none,calcification,good,pineal and choroid calcification
+258,none,none,good,large left hemispheric hypodensity (not a hyperdense mimic); dental fillings
+259,none,calcification,good,pineal calcification
+260,none,none,good,
+261,none,calcification,good,pineal and choroid calcification
+262,none,calcification,good,choroid plexus calcification
+263,none,calcification,good,pineal calcification
+264,none,none,good,thinner-slice series (~55 slices)
+265,none,calcification,good,pineal calcification
+266,none,none,good,series starts at the neck/shoulders; head fully covered
+267,none,none,good,
+268,none,calcification,good,choroid plexus calcification; dental fillings
+269,none,calcification,good,"choroid calcification; small bilateral bright foci at skull base level (calcification vs vessel, low confidence)"
+270,none,calcification,good,pineal calcification
+271,none,none,good,
+272,noise,none,fair,thin-slice series (~195 slices) with grainy brain window
+273,none,calcification,good,choroid plexus calcification
+274,none,none,good,dental fillings without streaks into brain
+275,none,none,good,
+276,noise,calcification,fair,thin-slice series (~233 slices) with grainy brain window; pineal calcification
+277,none,calcification,good,choroid plexus calcification
+278,none,calcification,good,pineal calcification
+279,none,none,good,
+280,none,calcification,good,small suprasellar/pineal calcification (low confidence)
+281,none,none,good,
+282,none,none,good,
+283,none,calcification,good,choroid plexus calcification
+284,none,calcification,good,choroid plexus calcification
+285,none,calcification,good,choroid plexus calcification
+286,none,calcification,good,choroid plexus calcification
+287,none,calcification,good,choroid plexus calcification
+288,none,calcification,good,thinner-slice series (~55); tilted head; choroid calcification
+289,none,calcification,good,small pineal calcification
+290,none,calcification,good,pineal calcification
+291,none,calcification,good,pineal and choroid calcification
+292,none,none,good,
+293,none,none,good,
+294,none,calcification,good,pineal and choroid calcification
+295,none,none,good,thinner-slice series (~53); tilted head
+296,none,none,good,dental fillings without streaks into brain
+297,none,calcification,good,small choroid calcification; dental fillings
+298,other,none,fair,neck-to-vertex thin-slice series (~412 slices); grainy brain window
+299,none,calcification,good,pineal and choroid calcification
+300,none,none,good,
+301,none,none,good,
+302,none,calcification,good,choroid plexus calcification
+303,none,none,good,
+304,none,calcification,good,thinner-slice series (~55); tilted head; small choroid calcification
+305,none,none,good,series starts at the neck/shoulders; head fully covered
+306,none,calcification,good,small falx calcification near vertex
+307,none,none,good,series starts at the neck/shoulders; head fully covered
+308,none,none,good,
+309,none,none,good,
+310,metal,none,good,dental metal with streaks on lowest slices (mild)
+311,none,calcification,good,choroid plexus calcification
+312,none,none,good,
+314,none,calcification,good,small pineal/choroid calcification
+315,none,calcification,good,choroid plexus calcification
+316,none,calcification,good,choroid plexus calcification
+317,none,calcification,good,choroid plexus calcification
+318,metal,calcification,good,dental metal streaks on lowest slices; choroid calcification
+319,none,calcification,good,choroid plexus calcification
+320,none,calcification,good,choroid plexus calcification
+321,metal,calcification,good,mild dental streak on lowest slice; scalp soft-tissue swelling; choroid calcification
+322,none,calcification,good,thinner-slice series (~53); choroid calcification
+323,none,none,good,
+324,none,calcification,good,choroid plexus calcification
+326,none,none,good,
+327,none,none,good,
+328,none,none,good,
+329,none,calcification,good,small choroid plexus calcification
+330,none,none,good,
+331,none,none,good,
+332,noise,none,fair,thin-slice series (~285 slices); grainy brain window
+333,none,calcification,good,choroid plexus calcification
+334,metal,none,good,thinner-slice series (~61); dental metal with mild streaks on lowest slices
+335,none,none,good,
+336,none,calcification,good,small choroid calcification
+337,none,calcification,good,choroid plexus calcification
+338,none,calcification,good,choroid plexus calcification
+339,noise,none,fair,thin-slice series (~240); grainy brain window
+340,none,none,good,
+341,none,calcification,good,choroid plexus calcification
+342,none,none,good,
+343,noise,none,fair,thin-slice series (~248); strongly tilted head; grainy brain window
+344,none,none,good,
+345,other,none,poor,whole-body series (pelvis to head); head only on last few slices
+346,none,none,good,dental fillings without streaks; small focal right frontal hyperdensity of uncertain nature (low confidence)
+347,none,none,good,
+348,none,none,good,object beside head on left (positioning aid); vertex covered
+349,none,none,good,dental fillings without streaks into brain
+350,none,calcification,good,choroid plexus calcification
+351,none,none,good,
+352,none,none,good,dental fillings without streaks into brain
+353,none,calcification,good,choroid plexus calcification
+354,noise,none,fair,thin-slice series (~186); grainy brain window
+355,none,none,good,dental fillings without streaks into brain
+356,none,none,good,
+357,none,none,good,
+358,none,none,good,thinner-slice series (~51); tilted head
+359,none,none,good,tilted head
+360,none,calcification,good,choroid plexus calcification
+361,none,none,good,
+362,none,none,good,
+363,none,none,good,
+364,none,none,good,thinner-slice series (~49)
+365,none,none,good,
+366,none,none,good,thinner-slice series (~52)
+367,none,calcification,good,small choroid plexus calcification
+368,none,calcification,good,small pineal/choroid calcification
+369,none,tumour_or_mass,good,right hemispheric ring-like lesion with surrounding hypodensity; possible mass (low confidence)
+370,none,none,good,
+371,none,none,good,thinner-slice series (~51)
+372,none,none,good,
+373,none,calcification,good,pineal and choroid calcification
+374,none,none,good,thinner-slice series (~54); tilted head
+375,none,none,good,thinner-slice series (~39); dental fillings without streaks
+376,none,dense_vessel_or_dural,good,diffusely bright vessels/dura; possibly contrast-enhanced study (low confidence)
+377,none,none,good,irregular posterior scalp soft tissue near vertex
+378,none,tumour_or_mass,good,dense calcified anterior midline extra-axial lesion (bright on bone window); possible meningioma
+379,none,none,good,
+380,none,calcification,good,choroid plexus calcification
+381,none,calcification,good,small falx calcification
+382,none,none,good,
+383,none,none,good,"dense rounded objects outside the face on lowest slices (external, no streaks into brain; low confidence)"
+384,none,none,good,dental fillings without streaks into brain
+385,none,calcification,good,choroid plexus calcification
+386,none,none,good,
+387,none,calcification,good,choroid plexus calcification
+388,none,none,good,
+389,none,none,good,
+390,none,calcification,good,pineal calcification
+391,none,none,good,thinner-slice series (~53)
+392,none,calcification,good,choroid plexus calcification
+393,noise,none,fair,thin-slice series (~272); grainy brain window
+394,none,none,good,
+395,none,calcification,good,choroid calcification; small dense focus in right scalp near vertex (external/scalp)
+396,metal,none,good,dental metal with streaks on lowest slices
+397,none,calcification,good,small choroid calcification; dental fillings without streaks
+398,none,calcification,good,thinner-slice series (~53); small falx calcification
+399,metal,none,good,thinner-slice series (~48); central metallic focus with radial streaks near skull base/suprasellar (possible clip)
+400,none,calcification,good,choroid plexus calcification
+401,streak_beam_hardening,calcification,fair,dark streak bands across frontal region on mid slices (low confidence); choroid calcification
+402,none,none,good,small dense foci in posterior scalp/headrest
+403,none,none,good,
+404,none,none,good,
+405,none,calcification,good,small choroid calcification
+406,none,calcification,good,choroid plexus calcification
+407,none,none,good,dental fillings without streaks into brain
+408,none,calcification,good,pineal and choroid calcification
+409,none,none,good,thinner-slice series (~56); dental fillings without streaks into brain
+410,none,none,good,
+411,none,none,good,
+412,none,calcification,good,choroid plexus calcification
+413,none,calcification,good,thinner-slice series (~50); choroid calcification
+414,none,calcification,good,"small dense suprasellar/basal focus, likely vascular calcification (low confidence)"
+415,none,none,good,small (likely paediatric) head; dense objects outside head near vertex (external)
+416,none,calcification,good,choroid plexus calcification
+417,none,none,good,
+418,none,calcification,good,pineal calcification
+419,none,none,good,small dense object near right ear on low slices (external/earring?; no streaks into brain; low confidence)
+420,none,none,good,dental fillings without streaks into brain
+421,none,none,good,
+422,none,calcification,good,small pineal/choroid calcification
+423,metal,none,good,external metallic objects in front of face/nose on low slices with flare; none reaches brain
+424,noise,none,fair,thin-slice series (~233); slightly grainy brain window; dental fillings
+425,none,none,good,dental fillings without streaks into brain
+426,none,none,good,thinner-slice series (~57)
+427,none,calcification,good,choroid plexus calcification
+428,none,calcification,good,choroid plexus calcification
+429,none,none,good,
+430,none,none,good,dental fillings without streaks into brain
+431,none,calcification,good,choroid plexus calcification
+432,none,none,good,thinner-slice series (~51); right scalp soft-tissue swelling
+433,none,calcification,good,pineal calcification
+434,none,calcification,good,pineal calcification
+435,none,none,good,
+436,none,calcification,good,pineal calcification
+437,none,none,good,dense external objects near headrest
+438,none,calcification,good,choroid plexus calcification
+439,none,calcification,good,choroid and small falx calcification
+440,none,calcification,good,choroid plexus calcification
+441,none,none,good,
+442,none,calcification,good,choroid plexus calcification
+443,none,calcification,good,choroid plexus calcification
+444,none,calcification,good,small choroid calcification; dental fillings without streaks
+445,none,none,good,thinner-slice series (~51); dense external objects behind head
+446,none,calcification,good,pineal/choroid calcification
+447,none,none,good,dental fillings without streaks into brain
+448,noise,none,fair,thin-slice series (~213); grainy brain window
+449,none,calcification,good,choroid plexus calcification
+450,none,calcification,good,pineal calcification; small right parietal dense focus (likely calcification; low confidence)
