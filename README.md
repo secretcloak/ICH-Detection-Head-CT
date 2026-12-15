@@ -38,6 +38,7 @@ Interim stage: tuning and ablations of the CNN–BiLSTM are in progress.
 | `ich/run_all.py` | Runs experiments × seeds (resumable), aggregates `summary.md`, reliability diagram |
 | `ich/failure_analysis.py` | Most-confident FN/FP galleries with Grad-CAM + MC-dropout, error rates by attribute |
 | `app/app.py` | Gradio prototype: upload an unseen CT → probability, uncertainty, slice curve, heatmaps |
+| `notebooks/kaggle_interim_run.ipynb` | The Kaggle notebook as run for the interim results (T4 GPU), with its saved outputs: training logs, metrics, results table, paired tests |
 | `notebooks/kaggle_pipeline.ipynb` | Everything above in order, for a free Kaggle GPU |
 | `tests/make_synthetic.py` | Fake DICOM datasets used **only** to check that the code runs end to end |
 | `docs/` | Design rationale (with references) and datasheet |
