@@ -1,0 +1,9 @@
+cache/
+runs/
+synth/
+smoke_cache/
+smoke_runs/
+labelling/sheets/
+__pycache__/
+*.pt
+*.npz

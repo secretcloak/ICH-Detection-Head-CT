@@ -1,0 +1,13 @@
+torch>=2.1
+torchvision>=0.16
+pydicom>=2.4
+numpy
+pandas
+scikit-learn
+opencv-python-headless
+tqdm
+matplotlib
+# optional: only for --encoder timm:<name> (e.g. the ViT variant). Preinstalled on Kaggle.
+timm
+gradio
+tabulate
