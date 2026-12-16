@@ -1,17 +1,3 @@
-"""AI-assisted pre-labelling of artefacts and image quality on CQ500 (thick series).
-
-Computes simple, documented image measurements per scan and turns them into DRAFT labels. These are NOT radiologist
-labels and NOT the students' own reads: every row carries label_source so the report can say exactly how each label
-was made. scripts/labelling.py then uses the same columns (artefact, mimic, image_quality).
-
-Measurements (inside a head mask, HU volume):
-  metal_frac      fraction of head voxels > 2500 HU (dental fillings, clips, coils)      -> artefact = metal
-  noise_hu        robust SD (1.4826*MAD) of the residual after a 3x3 median filter, in brain tissue (0-80 HU)
-  streak_frac     fraction of brain-tissue-window voxels in long dark/bright runs next to dense bone (beam hardening)
-  dense_foci      number of 3D connected 100-1000 HU blobs inside the brain (calcification / dense-vessel candidates)
-  z_jump          median slice-to-slice mean-HU jump normalised by in-slice SD (crude motion / misregistration cue)
-
-python scripts/auto_label.py --cache cache --out labelling"""
 from __future__ import annotations
 
 import argparse
