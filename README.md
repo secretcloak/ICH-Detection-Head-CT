@@ -73,7 +73,3 @@ python tests/make_synthetic.py synth && bash tests/smoke_test.sh
 About 3,000 RSNA scans × 8 experiments × 3 seeds = 24 runs of about 20–40 minutes each, so about 10–15 GPU
 hours over two or three sessions. Runs resume automatically. For the **interim**, run only `cnn_baseline`,
 `mw_cnn` and `proposed_bilstm` with seed 0.
-
-## Honesty rules (handout §8)
-Report only numbers produced by these scripts on the real data. Keep `runs/*/metrics.json`, `config.json` and
-the checkpoints; they are your evidence. The synthetic smoke test exists only to prove the code runs.
