@@ -47,18 +47,19 @@ class PositionalEncoding(nn.Module):
 
 
 class ICHNet(nn.Module):
-    def __init__(self, encoder="resnet18", seq="bilstm", pretrained=True, hidden=256, dropout=0.3):
+    def __init__(self, encoder="resnet18", seq="bilstm", pretrained=True, hidden=256, dropout=0.3, seq_layers=2):
         super().__init__()
         self.encoder, d = build_encoder(encoder, pretrained)
         self.seq_type = seq
         self.proj = nn.Sequential(nn.Linear(d, hidden), nn.ReLU(), nn.Dropout(dropout))
         if seq == "bilstm":
-            self.seq = nn.LSTM(hidden, hidden // 2, num_layers=2, batch_first=True, bidirectional=True, dropout=dropout)
+            self.seq = nn.LSTM(hidden, hidden // 2, num_layers=seq_layers, batch_first=True, bidirectional=True,
+                               dropout=dropout if seq_layers > 1 else 0.0)
         elif seq == "transformer":
             self.pos = PositionalEncoding(hidden)
             layer = nn.TransformerEncoderLayer(hidden, nhead=4, dim_feedforward=hidden * 2, dropout=dropout,
                                                batch_first=True, norm_first=True)
-            self.seq = nn.TransformerEncoder(layer, num_layers=2)
+            self.seq = nn.TransformerEncoder(layer, num_layers=seq_layers)
         elif seq != "none":
             raise ValueError(seq)
         self.slice_head = nn.Linear(hidden, N_OUT)
@@ -88,3 +89,9 @@ class ICHNet(nn.Module):
         max_slice = slice_logits.masked_fill(~mask.unsqueeze(-1), neg).amax(1)
         scan_logits = 0.5 * (self.scan_head(pooled) + max_slice)
         return scan_logits, slice_logits
+
+
+def build_model(cfg: dict, pretrained: bool | None = None) -> ICHNet:
+    """Build ICHNet from a run config. Older configs (interim runs) lack hidden/dropout/seq_layers: defaults apply."""
+    return ICHNet(cfg["encoder"], cfg["seq"], cfg["pretrained"] if pretrained is None else pretrained,
+                  hidden=cfg.get("hidden", 256), dropout=cfg.get("dropout", 0.3), seq_layers=cfg.get("seq_layers", 2))
