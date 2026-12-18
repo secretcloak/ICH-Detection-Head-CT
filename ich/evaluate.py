@@ -17,14 +17,14 @@ from .data import SUBTYPES
 from .dataset import ScanDataset
 from .metrics import (auroc, auroc_ci, brier, ece, fit_temperature, sens_spec, sigmoid,
                       threshold_for_sensitivity)
-from .models import ICHNet
+from .models import build_model
 from .train import predict
 
 
 def load_run(run: Path, device):
     ck = torch.load(run / "best.pt", map_location=device, weights_only=False)
     cfg = ck["cfg"]
-    model = ICHNet(cfg["encoder"], cfg["seq"], pretrained=False).to(device)
+    model = build_model(cfg, pretrained=False).to(device)
     model.load_state_dict(ck["model"]); model.eval()
     return model, cfg
 
@@ -82,7 +82,8 @@ def localisation(model, cfg, df, boxes, cache, device, img_size=224):
     ds, _ = loader(df, cfg, cache)
     by_sop = boxes.groupby("sop_uid")
     sop_set = set(boxes["sop_uid"])
-    for i in range(len(ds)):
+    from tqdm.auto import tqdm
+    for i in tqdm(range(len(ds)), desc="Grad-CAM localisation", mininterval=30, ncols=100):
         z = np.load(Path(cache) / df.iloc[i]["npz"])
         sops = z["sop_uids"]
         src_size = int(z["orig_size"]) if "orig_size" in z else 512
@@ -118,7 +119,9 @@ def localisation(model, cfg, df, boxes, cache, device, img_size=224):
 
 
 def latency(model, ds, device, n=30):
+    """Median wall time of one forward pass for one whole scan (batch 1, after 3 warm-up scans)."""
     ts = []
+    model.eval()
     with torch.no_grad():
         for i in range(min(n + 3, len(ds))):
             b = ds[i]; x = b["x"][None].to(device); m = b["mask"][None].to(device)
@@ -129,15 +132,34 @@ def latency(model, ds, device, n=30):
     return {"latency_ms_median": 1000 * float(np.median(ts)) if ts else np.nan, "device": device.type}
 
 
+def measure_latency(model, ds, device):
+    """GPU latency (if available) plus CPU latency with 4 threads, which matters for hospitals without a GPU."""
+    out = latency(model, ds, device)
+    if device.type == "cuda":
+        import copy
+        cpu_model = copy.deepcopy(model).cpu(); torch.set_num_threads(4)
+        out["latency_cpu_ms_median"] = latency(cpu_model, ds, torch.device("cpu"), n=10)["latency_ms_median"]
+        out["cpu_threads"] = 4
+        del cpu_model
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True); ap.add_argument("--cache", default=None)
     ap.add_argument("--target-sens", type=float, default=0.90)
     ap.add_argument("--no-cam", action="store_true")
+    ap.add_argument("--latency-only", action="store_true", help="only (re)measure latency into an existing metrics.json")
     a = ap.parse_args(argv)
     run = Path(a.run); device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model, cfg = load_run(run, device)
     cache = a.cache or cfg["cache"]
+    if a.latency_only:
+        man = pd.read_csv(Path(cache) / "manifest.csv")
+        ds, _ = loader(man[(man.dataset == "rsna") & (man.split == "test")], cfg, cache)
+        res = json.loads((run / "metrics.json").read_text()); res["latency"] = measure_latency(model, ds, device)
+        (run / "metrics.json").write_text(json.dumps(res, indent=2, default=float)); print(run.name, res["latency"])
+        return
     man = pd.read_csv(Path(cache) / "manifest.csv")
     sets = {"rsna_val": man[(man.dataset == "rsna") & (man.split == "val")],
             "rsna_test": man[(man.dataset == "rsna") & (man.split == "test")],
@@ -147,7 +169,7 @@ def main(argv=None):
     for k, df in sets.items():
         if len(df):
             _, dl = loader(df, cfg, cache)
-            logits[k] = predict(model, dl, device)
+            logits[k] = predict(model, dl, device, desc=f"predict {k}")
             preds.append(df[["scan_id", "dataset", "split"] + SUBTYPES].assign(
                 **{f"logit_{s}": logits[k][:, i] for i, s in enumerate(SUBTYPES)}))
     yv = sets["rsna_val"][SUBTYPES].to_numpy()
@@ -167,7 +189,7 @@ def main(argv=None):
         res["localisation"] = localisation(model, cfg, sets["cq500_thick"].reset_index(drop=True),
                                            pd.read_csv(bp), cache, device)
     ds, _ = loader(sets["rsna_test"], cfg, cache)
-    res["latency"] = latency(model, ds, device)
+    res["latency"] = measure_latency(model, ds, device)
     pd.concat(preds).to_csv(run / "predictions.csv", index=False)
     (run / "metrics.json").write_text(json.dumps(res, indent=2, default=float))
     print(json.dumps(res, indent=2, default=float))

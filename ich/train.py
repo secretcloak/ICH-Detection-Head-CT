@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import sys
 import time
 from pathlib import Path
 
@@ -15,15 +16,40 @@ import torch
 import torch.nn.functional as F
 from sklearn.metrics import roc_auc_score
 from torch.utils.data import DataLoader
+from tqdm.auto import tqdm
 
 from .data import SUBTYPES
 from .dataset import ScanDataset
 from .experiments import EXPERIMENTS
-from .models import ICHNet
+from .models import build_model
 
 DEFAULTS = dict(encoder="resnet18", seq="bilstm", multiwindow=True, thickness_aug=True, pretrained=True,
                 epochs=8, batch_size=4, lr=3e-4, weight_decay=1e-4, max_slices=40, workers=4,
-                slice_loss_w=1.0, any_w=2.0, max_train_scans=None)
+                slice_loss_w=1.0, any_w=2.0, max_train_scans=None,
+                # sequence-model capacity (tuned on RSNA validation only)
+                hidden=256, dropout=0.3, seq_layers=2,
+                # two-stage training: start from a trained slice-CNN run, optionally freeze it, and give the new
+                # sequence/head layers a larger learning rate. init_exp=None trains everything from ImageNet.
+                init_exp=None, runs_dir=None, freeze_encoder_epochs=0, head_lr_mult=1.0)
+
+
+def warm_start(model, cfg, seed, device):
+    """Load encoder/projection/heads from runs/<init_exp>_s<seed>/best.pt (same seed). The sequence model, which the
+    slice CNN does not have, keeps its fresh initialisation. Returns the list of loaded parameter names."""
+    src = Path(cfg["runs_dir"]) / f"{cfg['init_exp']}_s{seed}" / "best.pt"
+    if not src.exists():
+        raise FileNotFoundError(f"warm start needs {src}; train {cfg['init_exp']} seed {seed} first")
+    sd = torch.load(src, map_location=device, weights_only=False)["model"]
+    own = model.state_dict()
+    keep = {k: v for k, v in sd.items() if k in own and own[k].shape == v.shape and not k.startswith("seq.")}
+    model.load_state_dict(keep, strict=False)
+    print(f"warm start from {src}: loaded {len(keep)}/{len(own)} tensors", flush=True)
+    return list(keep)
+
+
+def set_encoder_trainable(model, trainable: bool):
+    for p in model.encoder.parameters():
+        p.requires_grad_(trainable)
 
 
 def set_seed(s):
@@ -43,10 +69,10 @@ def loss_fn(scan_logits, slice_logits, batch, cfg):
 
 
 @torch.no_grad()
-def predict(model, loader, device, amp=True):
+def predict(model, loader, device, amp=True, desc="predict"):
     model.eval()
     out = []
-    for b in loader:
+    for b in tqdm(loader, desc=desc, mininterval=30, file=sys.stdout, ncols=100, leave=False):
         with torch.autocast(device.type, enabled=amp and device.type == "cuda"):
             logits, _ = model(b["x"].to(device, non_blocking=True), b["mask"].to(device))
         out.append(logits.float().cpu())
@@ -68,6 +94,7 @@ def main(argv=None):
         k, v = kv.split("=", 1)
         cfg[k] = json.loads(v.lower()) if v.lower() in ("true", "false", "null") or v.replace(".", "").replace("e-", "").isdigit() else v
     cfg.update(exp=a.exp, seed=a.seed, cache=a.cache)
+    cfg["runs_dir"] = cfg["runs_dir"] or a.out
     run_dir = Path(a.out) / f"{a.exp}_s{a.seed}"; run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "config.json").write_text(json.dumps(cfg, indent=2))
     set_seed(a.seed)
@@ -85,17 +112,28 @@ def main(argv=None):
     dl_tr = DataLoader(ds_tr, batch_size=cfg["batch_size"], shuffle=True, drop_last=True, **kw)
     dl_va = DataLoader(ds_va, batch_size=cfg["batch_size"], shuffle=False, **kw)
 
-    model = ICHNet(cfg["encoder"], cfg["seq"], cfg["pretrained"]).to(device)
-    opt = torch.optim.AdamW(model.parameters(), lr=cfg["lr"], weight_decay=cfg["weight_decay"])
+    model = build_model(cfg).to(device)
+    if cfg["init_exp"]:
+        warm_start(model, cfg, a.seed, device)
+    enc = list(model.encoder.parameters()); enc_ids = {id(p) for p in enc}
+    rest = [p for p in model.parameters() if id(p) not in enc_ids]
+    lrs = [cfg["lr"], cfg["lr"] * cfg["head_lr_mult"]]
+    opt = torch.optim.AdamW([{"params": enc, "lr": lrs[0]}, {"params": rest, "lr": lrs[1]}], weight_decay=cfg["weight_decay"])
     steps = cfg["epochs"] * len(dl_tr)
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=cfg["lr"], total_steps=max(steps, 1), pct_start=0.1)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lrs, total_steps=max(steps, 1), pct_start=0.1)
     scaler = torch.amp.GradScaler(enabled=device.type == "cuda")
 
     best, hist = -1.0, []
     for ep in range(cfg["epochs"]):
+        frozen = ep < cfg["freeze_encoder_epochs"]
+        set_encoder_trainable(model, not frozen)
         model.train(); ds_tr.epoch = ep
+        if frozen:
+            model.encoder.eval()             # keep the warm-started BatchNorm statistics while frozen
         t0, tot = time.time(), 0.0
-        for b in dl_tr:
+        bar = tqdm(dl_tr, desc=f"{a.exp} s{a.seed} ep{ep + 1}/{cfg['epochs']}" + (" (encoder frozen)" if frozen else ""),
+                   mininterval=30, file=sys.stdout, dynamic_ncols=False, ncols=100)
+        for b in bar:
             b = {k: v.to(device, non_blocking=True) for k, v in b.items()}
             with torch.autocast(device.type, enabled=device.type == "cuda"):
                 scan_logits, slice_logits = model(b["x"], b["mask"])
@@ -105,6 +143,7 @@ def main(argv=None):
             scaler.unscale_(opt); torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
             scaler.step(opt); scaler.update(); sched.step()
             tot += loss.item()
+            bar.set_postfix(loss=f"{loss.item():.3f}", refresh=False)
         logits = predict(model, dl_va, device)
         y = va[SUBTYPES].to_numpy()
         aucs = {s: safe_auc(y[:, i], logits[:, i]) for i, s in enumerate(SUBTYPES)}
