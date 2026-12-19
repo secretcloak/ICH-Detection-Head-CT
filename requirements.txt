@@ -1,6 +1,7 @@
 torch>=2.1
 torchvision>=0.16
 pydicom>=2.4
+nibabel          # BHSD NIfTI masks (segmentation)
 numpy
 pandas
 scikit-learn
