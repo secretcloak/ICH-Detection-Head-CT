@@ -12,18 +12,19 @@ import numpy as np
 import pandas as pd
 
 from . import evaluate, train
-from .experiments import CORE, EXPERIMENTS
+from .experiments import CORE, EXPERIMENTS, FINAL
 
 KEYS = [("rsna_test", "auroc_any"), ("cq500_thick", "auroc_any"), ("cq500_thin", "auroc_any"),
         ("cq500_thick", "auroc_subtypes_mean"), ("cq500_thick", "sensitivity"), ("cq500_thick", "specificity"),
         ("cq500_thick", "ece_raw"), ("cq500_thick", "ece_temp"), ("cq500_thick", "brier_temp"),
         (None, "auroc_drop_rsna_to_cq500"), (None, "auroc_drop_thick_to_thin"),
-        ("localisation", "pointing_game"), ("localisation", "top_slice_hit"), ("latency", "latency_ms_median")]
+        ("localisation", "pointing_game"), ("localisation", "top_slice_hit"), ("latency", "latency_ms_median"),
+        ("latency", "latency_cpu_ms_median")]
 
 
 def aggregate(out: Path):
     rows = []
-    for mj in sorted(out.glob("*/metrics.json")):
+    for mj in sorted(out.glob("*_s[0-9]*/metrics.json")):
         r = json.loads(mj.read_text())
         row = {"exp": r["exp"], "seed": r["seed"]}
         for blk, k in KEYS:
@@ -35,7 +36,7 @@ def aggregate(out: Path):
     df = pd.DataFrame(rows); df.to_csv(out / "all_runs.csv", index=False)
     num = df.drop(columns=["seed"]).groupby("exp")
     mean, sd = num.mean(numeric_only=True), num.std(numeric_only=True)
-    order = [e for e in EXPERIMENTS if e in mean.index]
+    order = [e for e in EXPERIMENTS if e in mean.index] + [e for e in mean.index if e not in EXPERIMENTS]
     # mean ± sd across seeds; with a single seed only the mean is shown (an sd of 0 would be misleading)
     table = mean.loc[order].round(3).astype(str) + np.where(sd.loc[order].notna(), " ± " + sd.loc[order].round(3).astype(str), "")
     table.insert(0, "n_seeds", num.size().loc[order])
@@ -68,11 +69,15 @@ def reliability_plot(out: Path, exps, split="cq500_thick"):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", required=True); ap.add_argument("--out", default="runs")
-    ap.add_argument("--exps", nargs="+", default=["core"], help="'core', 'all', or experiment names")
+    ap.add_argument("--exps", nargs="+", default=["core"], help="'core', 'final' (tuned model + its ablations), 'all', or names")
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     ap.add_argument("--set", nargs="*", default=[]); ap.add_argument("--no-cam", action="store_true")
     a = ap.parse_args(argv)
-    exps = CORE if a.exps == ["core"] else list(EXPERIMENTS) if a.exps == ["all"] else a.exps
+    groups = {"core": CORE, "final": FINAL, "all": [e for e in EXPERIMENTS if not e.startswith("tune_")]}
+    exps = [e for g in a.exps for e in groups.get(g, [g])]
+    missing = [e for e in exps if e not in EXPERIMENTS]
+    if missing:
+        raise SystemExit(f"unknown experiments {missing}; for 'final' run `python -m ich.tune` first")
     out = Path(a.out)
     for seed in a.seeds:                    # seed-major order: one full comparison exists early
         for e in exps:
@@ -84,7 +89,7 @@ def main(argv=None):
                 print(f"=== evaluate {e} seed {seed}")
                 evaluate.main(["--run", str(rd), "--cache", a.cache] + (["--no-cam"] if a.no_cam else []))
     aggregate(out)
-    reliability_plot(out, exps)
+    reliability_plot(out, list(dict.fromkeys(["cnn_baseline", "mw_cnn", "proposed_bilstm", *exps]))[:8])
 
 
 if __name__ == "__main__":
