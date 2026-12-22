@@ -124,6 +124,7 @@ def load_pair(img_path: str, lab_path: str, size: int = IMG_SIZE):
         raise ValueError(f"label values {seg.min()}..{seg.max()} outside 0..5 (image/label swapped?)")
     if vol.min() >= 0:            # stored as raw CT numbers with no rescale: shift to HU
         vol = vol - 1024
+    vol = np.clip(vol, -1024, 3071)     # padding values (e.g. -3024) would darken edge pixels when resized
     zooms = np.asarray(im.header.get_zooms()[:3], dtype=float)
     ornt = nib.orientations.io_orientation(im.affine)
     z_axis = int(np.argmax(ornt[:, 0] == 2))                        # original axis that became S

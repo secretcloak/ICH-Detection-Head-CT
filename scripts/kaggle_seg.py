@@ -104,7 +104,7 @@ def prep(a, cache: Path):
     if rc:
         sys.exit("BHSD preprocessing failed")
     shutil.rmtree(tmp / "raw", ignore_errors=True)
-    keep = Path(a.work) / "bhsd_cache"; keep.mkdir(exist_ok=True)           # save for later versions (about 0.5 GB)
+    keep = Path(a.work) / "bhsd_cache"; keep.mkdir(parents=True, exist_ok=True)           # save for later versions (about 0.5 GB)
     if not (keep / "bhsd").exists():
         shutil.copytree(cache / "bhsd", keep / "bhsd")
     shutil.copy(cache / "manifest_seg.csv", keep / "manifest_seg.csv")
@@ -157,7 +157,7 @@ def prep_segcq500(a, work: Path, cache: Path, sq):
     if run([sys.executable, "scripts/preprocess_segcq500.py", "--root", sq, "--out", cache,
             "--cq500-manifest", cache / "manifest.csv"]):
         log("Seg-CQ500 preprocessing failed: external mask test skipped"); return
-    keep = work / "segcq500_cache"; keep.mkdir(exist_ok=True)
+    keep = work / "segcq500_cache"; keep.mkdir(parents=True, exist_ok=True)
     if not (keep / "segcq500").exists():
         shutil.copytree(cache / "segcq500", keep / "segcq500")
     shutil.copy(cache / "manifest_segcq500.csv", keep / "manifest_segcq500.csv")
