@@ -15,6 +15,7 @@ validation/test splits are flagged (rsna_split column) so that leakage can be re
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -28,20 +29,78 @@ IMG_SIZE = 224
 N_VAL = 20
 
 
-def find_pairs(root: Path) -> pd.DataFrame:
-    """Every image volume that has a label volume with the same file name. Works for the nnU-Net layout
-    (imagesTr/labelsTr/imagesTs/labelsTs) and for flat folders (images/ + labels/ or ground truths/)."""
-    rows = []
-    labels = {p.name: p for p in root.rglob("*.nii*") if re.search(r"label|mask|ground", str(p.parent), re.I)}
-    for img in sorted(root.rglob("*.nii*")):
-        if img.name not in labels or labels[img.name] == img:
-            continue
-        sub = "test" if re.search(r"Ts$|test", img.parent.name, re.I) else "train"
-        m = re.match(r"(ID_[0-9a-f]+)_(ID_[0-9a-f]+)", img.name)
-        rows.append({"scan_id": img.name.split(".nii")[0], "image": str(img), "label": str(labels[img.name]),
-                     "bhsd_split": sub, "patient_id": m.group(1) if m else img.name,
-                     "study_uid": m.group(2) if m else ""})
+def print_tree(root: Path, max_dirs: int = 40):
+    """Folder tree with file counts, so the archive layout is visible in the log."""
+    dirs = {}
+    for p in root.rglob("*"):
+        if p.is_file():
+            d = str(p.parent.relative_to(root)); dirs[d] = dirs.get(d, 0) + 1
+    print(f"layout of {root}:")
+    for d in sorted(dirs)[:max_dirs]:
+        print(f"   {d or '.'}/  {dirs[d]} files")
+
+
+_LABEL_DIR = re.compile(r"label|mask|ground|seg|gt", re.I)
+_IMAGE_DIR = re.compile(r"image|img|ct|volume|data", re.I)
+
+
+def _is_label_volume(path: Path) -> bool:
+    """Fallback when folder names do not tell: a label volume holds only small integers (0..5)."""
+    import nibabel as nib
+    a = np.asarray(nib.load(str(path)).dataobj)
+    return a.min() >= 0 and a.max() <= 10 and np.allclose(a[:: max(1, a.shape[0] // 8)], np.round(a[:: max(1, a.shape[0] // 8)]))
+
+
+def find_pairs(root: Path, split_json: str | None = None) -> pd.DataFrame:
+    """Image/label pairs with the same file name, classified by their OWN folder name (not the full path, which
+    may contain e.g. 'label_192'), falling back to the voxel values. The test list comes from BHSD's
+    dataset.json ('test' entries) when given, otherwise from nnU-Net folder names (imagesTs/labelsTs)."""
+    by_name: dict[str, list[Path]] = {}
+    for p in root.rglob("*.nii*"):
+        by_name.setdefault(p.name, []).append(p)
+    test_names = set()
+    if split_json:
+        js = json.loads(Path(split_json).read_text())
+        test_names = {Path(t if isinstance(t, str) else t.get("image", "")).name for t in js.get("test", [])}
+        print(f"{split_json}: {len(test_names)} test, {len(js.get('training', []))} training entries")
+    rows, unpaired = [], 0
+    for name, files in sorted(by_name.items()):
+        if len(files) != 2:
+            unpaired += 1; continue
+        lab = [f for f in files if _LABEL_DIR.search(f.parent.name) and not _IMAGE_DIR.search(f.parent.name)]
+        if len(lab) != 1:
+            lab = [f for f in files if _is_label_volume(f)]
+        if len(lab) != 1:
+            unpaired += 1; continue
+        img = next(f for f in files if f != lab[0])
+        if test_names:
+            sub = "test" if name in test_names else "train"
+        else:
+            sub = "test" if re.search(r"Ts$|test", img.parent.name, re.I) else "train"
+        m = re.match(r"(ID_[0-9a-f]+)_(ID_[0-9a-f]+)", name)
+        rows.append({"scan_id": name.split(".nii")[0], "image": str(img), "label": str(lab[0]), "bhsd_split": sub,
+                     "patient_id": m.group(1) if m else name, "study_uid": m.group(2) if m else ""})
+    if unpaired:
+        print(f"{unpaired} file names without exactly one image + one label (skipped)")
     return pd.DataFrame(rows)
+
+
+def sanity_checks(m: pd.DataFrame, n_pairs: int, need_test: bool = True):
+    """Stop early on the failure modes seen so far (swapped image/label, missing test split)."""
+    errs = []
+    if m.hu_max.max() < 1000:
+        errs.append(f"HU max {m.hu_max.max()} < 1000: images look like label maps (image/label swapped?)")
+    if m.mask_max.max() > 5:
+        errs.append(f"mask values up to {m.mask_max.max()} (> 5): labels look like images")
+    if (m.bleed_slices >= m.n_slices).all():
+        errs.append("every slice of every volume has bleed: masks are probably not masks")
+    if need_test and (m.split == "test").sum() == 0:
+        errs.append("no test volumes: pass --split-json dataset.json")
+    if len(m) < 0.9 * n_pairs:
+        errs.append(f"only {len(m)} of {n_pairs} volumes loaded")
+    if errs:
+        sys.exit("BHSD SANITY CHECK FAILED:\n  " + "\n  ".join(errs))
+    print("sanity checks passed")
 
 
 def to_display(arr: np.ndarray, affine: np.ndarray) -> np.ndarray:
@@ -61,6 +120,8 @@ def load_pair(img_path: str, lab_path: str, size: int = IMG_SIZE):
     seg = to_display(np.asarray(lb.dataobj).round().astype(np.int16), lb.affine)
     if vol.shape != seg.shape:
         raise ValueError(f"image {vol.shape} and label {seg.shape} differ")
+    if seg.min() < 0 or seg.max() > 5:
+        raise ValueError(f"label values {seg.min()}..{seg.max()} outside 0..5 (image/label swapped?)")
     if vol.min() >= 0:            # stored as raw CT numbers with no rescale: shift to HU
         vol = vol - 1024
     zooms = np.asarray(im.header.get_zooms()[:3], dtype=float)
@@ -93,9 +154,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--bhsd-dir", required=True); ap.add_argument("--out", default="cache")
     ap.add_argument("--rsna-manifest", default=None); ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--split-json", default=None, help="BHSD dataset.json (official train/test lists)")
     a = ap.parse_args(argv)
     out = Path(a.out); (out / "bhsd").mkdir(parents=True, exist_ok=True)
-    pairs = find_pairs(Path(a.bhsd_dir))
+    print_tree(Path(a.bhsd_dir))
+    pairs = find_pairs(Path(a.bhsd_dir), a.split_json)
     if pairs.empty:
         sys.exit(f"no image/label pairs found under {a.bhsd_dir}")
     if a.limit:
@@ -116,7 +179,7 @@ def main(argv=None):
         np.savez_compressed(npz, vol=vol, mask=seg, spacing=spacing, voxel_ml=vml)
         rec = {k: r[k] for k in ("scan_id", "patient_id", "study_uid", "bhsd_split")}
         rec.update(npz=str(npz.relative_to(out)), n_slices=len(vol), spacing=spacing, voxel_ml=vml,
-                   hu_min=int(vol.min()), hu_max=int(vol.max()))
+                   hu_min=int(vol.min()), hu_max=int(vol.max()), mask_max=int(seg.max()))
         present = [int((seg == c).any()) for c in range(1, 6)]
         rec["any"] = int(any(present))
         rec.update({c: p for c, p in zip(SEG_CLASSES[1:], present)})
@@ -124,12 +187,15 @@ def main(argv=None):
         rec["bleed_slices"] = int((seg > 0).any((1, 2)).sum())
         rows.append(rec)
     m = pd.DataFrame(rows)
+    if m.empty:
+        sys.exit("BHSD SANITY CHECK FAILED: no volume loaded (see the skip messages above)")
     m["split"] = split_val(m).to_numpy()
     if a.rsna_manifest and Path(a.rsna_manifest).exists():
         rs = pd.read_csv(a.rsna_manifest)
         rs = rs[rs.dataset == "rsna"].drop_duplicates("patient_id").set_index("patient_id")["split"]
         m["rsna_split"] = m.patient_id.map(rs).fillna("not_in_subset")
         print("BHSD patients by RSNA split:\n" + m.groupby(["split", "rsna_split"]).size().to_string())
+    sanity_checks(m, len(pairs), need_test=not a.limit)
     m.to_csv(out / "manifest_seg.csv", index=False)
     print(m.groupby("split").agg(volumes=("scan_id", "size"), patients=("patient_id", "nunique"),
                                  with_bleed=("any", "sum"), slices=("n_slices", "sum"),

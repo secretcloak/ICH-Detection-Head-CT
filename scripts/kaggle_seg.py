@@ -5,8 +5,10 @@ earlier version's output added as an input.
 Inputs: ich-cache (prepared RSNA/CQ500 data), ich-runs-final (the trained classifiers: tuned_bilstm_s{0,1,2}/best.pt),
 and the code.
 Stages (--stage):
-  prep    download BHSD label_192.zip, build cache/bhsd + manifest_seg.csv, report RSNA overlap; download
-          Seg-CQ500 (Zenodo 8063221) and list what it contains
+  prep    download BHSD label_192.zip + dataset.json (official test list), build cache/bhsd + manifest_seg.csv
+          (with sanity checks), report RSNA overlap; download Seg-CQ500 (Zenodo 8063221) and list it.
+          Needs no GPU: run it in a CPU session, then attach its output to the GPU runs, which reuse
+          bhsd_cache/ and segcq500/ from the input.
   day1    prep + U-Net seg_frozen and seg_ft, seed 0 (one per GPU)
   day2    prep + Mask R-CNN seed 0 on one GPU, the U-Net winner (--exp) seeds 1 and 2 on the other
 Outputs: /kaggle/working/runs_seg/<exp>_s<seed>/, bhsd_manifest_seg.csv, runs_seg.zip
@@ -30,6 +32,7 @@ T0 = time.time()
 CODE = Path(__file__).resolve().parents[1]
 BHSD_URL = "https://huggingface.co/datasets/WuBiao/BHSD/resolve/main/label_192.zip"
 SEGCQ500_API = "https://zenodo.org/api/records/8063221"
+BHSD_JSON_URL = "https://huggingface.co/datasets/WuBiao/BHSD/resolve/main/dataset.json"
 LOCK = threading.Lock()
 
 
@@ -85,12 +88,15 @@ def prep(a, cache: Path):
         shutil.copy(old[0], cache / "manifest_seg.csv"); (cache / "bhsd").symlink_to(olddir[0])
         log("reusing BHSD cache from an earlier version"); return
     tmp = Path("/tmp/bhsd"); tmp.mkdir(exist_ok=True)
+    js = tmp / "dataset.json"
+    if not js.exists():
+        urllib.request.urlretrieve(BHSD_JSON_URL, js)              # official 96/96 train/test lists
     z = tmp / "label_192.zip"; download(BHSD_URL, z)
     with zipfile.ZipFile(z) as f:
         f.extractall(tmp / "raw")
     z.unlink()
     rc = run([sys.executable, "scripts/preprocess_bhsd.py", "--bhsd-dir", tmp / "raw", "--out", cache,
-              "--rsna-manifest", cache / "manifest.csv"])
+              "--rsna-manifest", cache / "manifest.csv", "--split-json", js])
     if rc:
         sys.exit("BHSD preprocessing failed")
     shutil.rmtree(tmp / "raw", ignore_errors=True)
@@ -98,15 +104,20 @@ def prep(a, cache: Path):
     if not (keep / "bhsd").exists():
         shutil.copytree(cache / "bhsd", keep / "bhsd")
     shutil.copy(cache / "manifest_seg.csv", keep / "manifest_seg.csv")
+    shutil.copy(js, keep / "dataset.json")
 
 
-def fetch_segcq500(work: Path):
+def fetch_segcq500(work: Path, inp: str = "/kaggle/input"):
     """Download every file of the Seg-CQ500 Zenodo record into work/segcq500 and print the tree, so the file
     format and the CQ500 ids can be checked before it is used as an external test."""
     import json as _json
     dst = work / "segcq500"
     if (dst / "DONE").exists():
         return dst
+    old = sorted(glob.glob(f"{inp}/**/segcq500/DONE", recursive=True))      # from an earlier version's output
+    if old:
+        log(f"reusing Seg-CQ500 from {Path(old[0]).parent}")
+        return Path(old[0]).parent
     dst.mkdir(parents=True, exist_ok=True)
     try:
         rec = _json.load(urllib.request.urlopen(SEGCQ500_API))
@@ -156,7 +167,7 @@ def main():
     G = max(torch.cuda.device_count(), 1)
     xs = ["--set", f"workers={2 if G > 1 else 4}", *a.set]
     prep(a, cache)
-    fetch_segcq500(work)
+    fetch_segcq500(work, a.input)
     if a.stage == "prep":
         return
     link_classifiers(a, runs)
