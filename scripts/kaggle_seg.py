@@ -85,8 +85,12 @@ def prep(a, cache: Path):
     old = sorted(glob.glob(f"{a.input}/**/manifest_seg.csv", recursive=True))   # from an earlier version's output
     olddir = sorted(glob.glob(f"{a.input}/**/bhsd_cache/bhsd", recursive=True))
     if old and olddir:
-        shutil.copy(old[0], cache / "manifest_seg.csv"); (cache / "bhsd").symlink_to(olddir[0])
-        log("reusing BHSD cache from an earlier version"); return
+        import pandas as pd
+        om = pd.read_csv(old[0])
+        if "mask_max" in om and om.hu_max.max() >= 1000 and (om.split == "test").any():   # passed the sanity checks
+            shutil.copy(old[0], cache / "manifest_seg.csv"); (cache / "bhsd").symlink_to(olddir[0])
+            log("reusing BHSD cache from an earlier version"); return
+        log("ignoring an earlier BHSD cache that predates the sanity checks; rebuilding")
     tmp = Path("/tmp/bhsd"); tmp.mkdir(exist_ok=True)
     js = tmp / "dataset.json"
     if not js.exists():
