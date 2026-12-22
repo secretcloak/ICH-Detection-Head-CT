@@ -65,6 +65,19 @@ def unet_bleeds(prob: np.ndarray, voxel_ml: float, pix_mm: float, min_diam_mm: f
     return split_label_volume(lab, voxel_ml, pix_mm, min_diam_mm, prob)
 
 
+def unet_bleeds_compact(p_bleed: np.ndarray, subtype: np.ndarray, voxel_ml: float, pix_mm: float,
+                        min_diam_mm: float = 3.0, p_cut: float = 0.5) -> list[Bleed]:
+    """Route A from a compact prediction: p_bleed (S,H,W) = P(any bleed), subtype (S,H,W) = argmax over the five
+    bleed classes (1..5). Same result as unet_bleeds, but with the score = mean P(bleed) in the region; used when
+    many volumes are kept in memory for the validation cut-off search."""
+    pb = p_bleed.astype(np.float32)
+    lab = np.where(pb >= p_cut, subtype, 0).astype(np.int16)
+    out = split_label_volume(lab, voxel_ml, pix_mm, min_diam_mm)
+    for b in out:
+        b.score = float(pb[b.mask].mean())
+    return out
+
+
 def link_slices(dets: list[list[dict]], shape, voxel_ml: float, pix_mm: float, score_cut: float = 0.5,
                 link_iou: float = 0.1, min_diam_mm: float = 3.0) -> list[Bleed]:
     """Route B. dets[z] = list of {cls, score, mask (H,W) bool} on slice z. Detections of the same class on
@@ -140,6 +153,17 @@ def average_precision(recs: list[dict], n_gt: int) -> float:
     prec = np.maximum.accumulate(prec[::-1])[::-1]
     rec = np.concatenate([[0], rec]); prec = np.concatenate([[prec[0] if len(prec) else 0], prec])
     return float(np.sum((rec[1:] - rec[:-1]) * prec[1:]))
+
+
+def volume_counts(pred: list[Bleed], gt: list[Bleed], thr: float = 0.1) -> dict:
+    """True positives, predictions and references for one volume (for bootstrap confidence intervals)."""
+    recs, n_gt = match(pred, gt, thr)
+    return {"tp": int(sum(r["tp"] for r in recs)), "n_pred": len(pred), "n_ref": int(sum(n_gt.values()))}
+
+
+def f1_from_counts(df) -> float:
+    d = df["n_pred"].sum() + df["n_ref"].sum()
+    return float(2 * df["tp"].sum() / d) if d else float("nan")
 
 
 def score_dataset(cases: list[tuple[list[Bleed], list[Bleed]]], thr: float = 0.1) -> dict:
