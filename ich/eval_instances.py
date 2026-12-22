@@ -69,8 +69,39 @@ def bleeds_for(route, item, cuts):
                        cuts["link_iou"], cuts["min_diam_mm"])
 
 
-def references(items):
-    return [split_label_volume(it["gt_lab"], it["vml"], it["pix"]) for it in items]
+def references(items, agnostic=False):
+    out = [split_label_volume(it["gt_lab"], it["vml"], it["pix"]) for it in items]
+    return [_agnostic(b) for b in out] if agnostic else out
+
+
+def _agnostic(bleeds):
+    """Subtype-agnostic scoring (Seg-CQ500 masks have no subtype): every bleed becomes class 1, and touching
+    predicted regions of different subtypes are merged into one bleed, like the reference."""
+    if not bleeds:
+        return bleeds
+    from .instances import Bleed
+    from scipy import ndimage
+    u = np.zeros_like(bleeds[0].mask)
+    score = np.zeros(u.shape, np.float32)
+    for b in bleeds:
+        u |= b.mask; score[b.mask] = np.maximum(score[b.mask], b.score)
+    cc, n = ndimage.label(u, structure=np.ones((3, 3, 3), bool))
+    vml = bleeds[0].ml / max(bleeds[0].mask.sum(), 1)
+    return [Bleed(1, cc == k, float(score[cc == k].max()), float((cc == k).sum() * vml)) for k in range(1, n + 1)]
+
+
+def dice_any(preds, items):
+    d, inter, tot = [], 0, 0
+    for p, it in zip(preds, items):
+        pm = np.zeros(it["gt_lab"].shape, bool)
+        for b in p:
+            pm |= b.mask
+        g = it["gt_lab"] > 0; s = pm.sum() + g.sum()
+        inter += int((pm & g).sum()); tot += int(s)
+        if g.any():
+            d.append(2 * (pm & g).sum() / s)
+    return {"dice_any_mean": float(np.mean(d)) if d else float("nan"),
+            "dice_any_global": 2 * inter / tot if tot else float("nan")}
 
 
 def search_cuts(route, items):
@@ -92,11 +123,13 @@ def bootstrap_f1(vols: pd.DataFrame, n=2000, seed=0):
     return [float(np.nanpercentile(f, 2.5)), float(np.nanpercentile(f, 97.5))]
 
 
-def test_scores(route, items, cuts):
-    refs = references(items); preds = [bleeds_for(route, it, cuts) for it in items]
+def test_scores(route, items, cuts, agnostic=False):
+    refs = references(items, agnostic); preds = [bleeds_for(route, it, cuts) for it in items]
+    if agnostic:
+        preds = [_agnostic(p) for p in preds]
     vols = pd.DataFrame([{"scan_id": it["scan_id"], "rsna_split": it["rsna_split"], **volume_counts(p, g, 0.1)}
                          for it, p, g in zip(items, preds, refs)])
-    res = {"cuts": cuts, "all": score_dataset(list(zip(preds, refs)), 0.1)}
+    res = {"cuts": cuts, "all": score_dataset(list(zip(preds, refs)), 0.1), "semantic_from_instances": dice_any(preds, items)}
     res["all"]["f1_ci95"] = bootstrap_f1(vols)
     # BHSD patients that are in our RSNA train split (the U-Net encoder trained on them) or val split (used for
     # tuning the classifier) are left out of the no-overlap score
@@ -108,9 +141,9 @@ def test_scores(route, items, cuts):
     return res, vols
 
 
-def paired_compare(run_a: Path, run_b: Path, n=2000, seed=0):
+def paired_compare(run_a: Path, run_b: Path, n=2000, seed=0, tag="test"):
     """Paired bootstrap over test volumes of the F1 difference (b - a)."""
-    a = pd.read_csv(run_a / "instances_test_volumes.csv"); b = pd.read_csv(run_b / "instances_test_volumes.csv")
+    a = pd.read_csv(run_a / f"instances_{tag}_volumes.csv"); b = pd.read_csv(run_b / f"instances_{tag}_volumes.csv")
     m = a.merge(b, on="scan_id", suffixes=("_a", "_b"))
     A = m[["tp_a", "n_pred_a", "n_ref_a"]].set_axis(["tp", "n_pred", "n_ref"], axis=1)
     B = m[["tp_b", "n_pred_b", "n_ref_b"]].set_axis(["tp", "n_pred", "n_ref"], axis=1)
@@ -128,15 +161,23 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache"); ap.add_argument("--run"); ap.add_argument("--split", choices=["val", "test"])
     ap.add_argument("--compare", nargs=2, default=None)
+    ap.add_argument("--dataset", choices=["bhsd", "segcq500"], default="bhsd",
+                    help="segcq500 = external CQ500 masks (test only, subtype-agnostic, BHSD-validation cut-offs)")
     a = ap.parse_args(argv)
     if a.compare:
-        r = paired_compare(Path(a.compare[0]), Path(a.compare[1])); print(json.dumps(r, indent=2))
-        (Path(a.compare[1]) / f"compare_vs_{Path(a.compare[0]).name}.json").write_text(json.dumps(r, indent=2))
+        tag = "segcq500" if a.dataset == "segcq500" else "test"
+        r = paired_compare(Path(a.compare[0]), Path(a.compare[1]), tag=tag); print(json.dumps(r, indent=2))
+        (Path(a.compare[1]) / f"compare_{tag}_vs_{Path(a.compare[0]).name}.json").write_text(json.dumps(r, indent=2))
         return
     run = Path(a.run); device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     route, model, cfg = load_route(run, device)
-    ms = pd.read_csv(Path(a.cache) / "manifest_seg.csv")
-    man = ms[ms.split == a.split]
+    if a.dataset == "segcq500":
+        if a.split != "test":
+            raise SystemExit("Seg-CQ500 is an external test set: --split test only")
+        man = pd.read_csv(Path(a.cache) / "manifest_segcq500.csv").assign(rsna_split="external")
+    else:
+        ms = pd.read_csv(Path(a.cache) / "manifest_seg.csv")
+        man = ms[ms.split == a.split]
     if a.split == "test" and not (run / "cuts.json").exists():
         raise SystemExit("run --split val first: the cut-offs must come from validation")
     items = predict_all(route, model, cfg, man, a.cache, device)
@@ -147,15 +188,17 @@ def main(argv=None):
         print(grid.head(5).to_string(index=False)); print("chosen cut-offs:", best)
     else:
         cuts = json.loads((run / "cuts.json").read_text())
-        res, vols = test_scores(route, items, cuts)
-        if route == "unet":
+        agn = a.dataset == "segcq500"
+        res, vols = test_scores(route, items, cuts, agnostic=agn)
+        tag = "segcq500" if agn else "test"
+        if route == "unet" and not agn:
             from .seg_metrics import evaluate_bhsd
             windows = ("brain", "subdural", "bone") if cfg.get("multiwindow", True) else ("brain",)
             res["semantic"], _ = evaluate_bhsd(model, man, a.cache, device, windows)
-        (run / "instances_test.json").write_text(json.dumps(res, indent=2, default=float))
-        vols.to_csv(run / "instances_test_volumes.csv", index=False)
-        print(json.dumps({k: res["all"][k] for k in ("all_f1", "f1_ci95", "all_f1_iou05", "all_ap", "all_pq",
-                                                     "countable_f1", "diffuse_f1")}, indent=2, default=float))
+        (run / f"instances_{tag}.json").write_text(json.dumps(res, indent=2, default=float))
+        vols.to_csv(run / f"instances_{tag}_volumes.csv", index=False)
+        keys = ("all_f1", "f1_ci95", "all_f1_iou05", "all_ap", "all_pq") + (() if agn else ("countable_f1", "diffuse_f1"))
+        print(json.dumps({**{k: res["all"][k] for k in keys}, **res["semantic_from_instances"]}, indent=2, default=float))
 
 
 if __name__ == "__main__":
