@@ -8,7 +8,8 @@ The route is read from the run (a maskrcnn run has 'size' in its config). On val
 on a small grid and the best by F1 at IoU 0.1 is written to <run>/cuts.json; the test step refuses to run without
 it, so test data never influence a choice. Test writes <run>/instances_test.json (all scores) and
 instances_test_volumes.csv (per-volume counts for bootstrap). Scans of BHSD patients that are also in our RSNA
-training split are scored separately ('no_overlap' block), because the U-Net encoder was trained on them."""
+training or validation split are scored separately ('no_overlap' block): the U-Net encoder was trained on
+the former and the classifier was tuned on the latter."""
 from __future__ import annotations
 
 import argparse
@@ -97,10 +98,13 @@ def test_scores(route, items, cuts):
                          for it, p, g in zip(items, preds, refs)])
     res = {"cuts": cuts, "all": score_dataset(list(zip(preds, refs)), 0.1)}
     res["all"]["f1_ci95"] = bootstrap_f1(vols)
-    keep = [i for i, it in enumerate(items) if it["rsna_split"] != "train"]
+    # BHSD patients that are in our RSNA train split (the U-Net encoder trained on them) or val split (used for
+    # tuning the classifier) are left out of the no-overlap score
+    keep = [i for i, it in enumerate(items) if it["rsna_split"] not in ("train", "val")]
     if len(keep) < len(items):
         res["no_overlap"] = score_dataset([(preds[i], refs[i]) for i in keep], 0.1)
-        res["no_overlap"]["n_excluded_in_rsna_train"] = len(items) - len(keep)
+        res["no_overlap"]["f1_ci95"] = bootstrap_f1(vols.iloc[keep])
+        res["no_overlap"]["n_excluded_in_rsna_train_or_val"] = len(items) - len(keep)
     return res, vols
 
 
