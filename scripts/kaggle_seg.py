@@ -144,6 +144,25 @@ def fetch_segcq500(work: Path, inp: str = "/kaggle/input"):
     return dst
 
 
+def prep_segcq500(a, work: Path, cache: Path, sq):
+    """Seg-CQ500 -> cache/segcq500 + manifest_segcq500.csv (reused from an attached earlier output if present)."""
+    if (cache / "manifest_segcq500.csv").exists():
+        return
+    old = sorted(glob.glob(f"{a.input}/**/segcq500_cache/manifest_segcq500.csv", recursive=True))
+    if old:
+        shutil.copy(old[0], cache / "manifest_segcq500.csv")
+        (cache / "segcq500").symlink_to(Path(old[0]).parent / "segcq500"); log("reusing Seg-CQ500 cache"); return
+    if sq is None:
+        log("no Seg-CQ500: external mask test skipped"); return
+    if run([sys.executable, "scripts/preprocess_segcq500.py", "--root", sq, "--out", cache,
+            "--cq500-manifest", cache / "manifest.csv"]):
+        log("Seg-CQ500 preprocessing failed: external mask test skipped"); return
+    keep = work / "segcq500_cache"; keep.mkdir(exist_ok=True)
+    if not (keep / "segcq500").exists():
+        shutil.copytree(cache / "segcq500", keep / "segcq500")
+    shutil.copy(cache / "manifest_segcq500.csv", keep / "manifest_segcq500.csv")
+
+
 def link_classifiers(a, runs: Path):
     hits = sorted(glob.glob(f"{a.input}/**/tuned_bilstm_s0/best.pt", recursive=True))
     if not hits:
@@ -171,7 +190,8 @@ def main():
     G = max(torch.cuda.device_count(), 1)
     xs = ["--set", f"workers={2 if G > 1 else 4}", *a.set]
     prep(a, cache)
-    fetch_segcq500(work, a.input)
+    sq = fetch_segcq500(work, a.input)
+    prep_segcq500(a, work, cache, sq)
     if a.stage == "prep":
         return
     link_classifiers(a, runs)
