@@ -175,6 +175,9 @@ def main(argv=None):
         if a.split != "test":
             raise SystemExit("Seg-CQ500 is an external test set: --split test only")
         man = pd.read_csv(Path(a.cache) / "manifest_segcq500.csv").assign(rsna_split="external")
+        if "implausible" in man and man.implausible.any():
+            print("left out (implausibly large reference mask):", ", ".join(man.loc[man.implausible, "scan_id"]))
+            man = man[~man.implausible]
     else:
         ms = pd.read_csv(Path(a.cache) / "manifest_seg.csv")
         man = ms[ms.split == a.split]
