@@ -5,13 +5,13 @@ earlier version's output added as an input.
 Inputs: ich-cache (prepared RSNA/CQ500 data), ich-runs-final (the trained classifiers: tuned_bilstm_s{0,1,2}/best.pt),
 and the code.
 Stages (--stage):
-  prep    download BHSD label_192.zip, build cache/bhsd + manifest_seg.csv, report RSNA overlap
-  frozen  prep + seg_frozen seed 0
-  tune    prep + seg_ft, seg_mtl_l1, seg_mtl_l05 seed 0 (two at a time on two GPUs)
-  final   prep + the winner (--exp) for seeds 1 and 2
+  prep    download BHSD label_192.zip, build cache/bhsd + manifest_seg.csv, report RSNA overlap; download
+          Seg-CQ500 (Zenodo 8063221) and list what it contains
+  day1    prep + U-Net seg_frozen and seg_ft, seed 0 (one per GPU)
+  day2    prep + Mask R-CNN seed 0 on one GPU, the U-Net winner (--exp) seeds 1 and 2 on the other
 Outputs: /kaggle/working/runs_seg/<exp>_s<seed>/, bhsd_manifest_seg.csv, runs_seg.zip
 
-python scripts/kaggle_seg.py --stage frozen"""
+python scripts/kaggle_seg.py --stage day1"""
 from __future__ import annotations
 
 import argparse
@@ -29,6 +29,7 @@ from pathlib import Path
 T0 = time.time()
 CODE = Path(__file__).resolve().parents[1]
 BHSD_URL = "https://huggingface.co/datasets/WuBiao/BHSD/resolve/main/label_192.zip"
+SEGCQ500_API = "https://zenodo.org/api/records/8063221"
 LOCK = threading.Lock()
 
 
@@ -56,7 +57,7 @@ def run(args, gpu=None, tag="main"):
 
 
 def download(url, dst: Path):
-    if dst.exists() and dst.stat().st_size > 1e9:
+    if dst.exists() and dst.stat().st_size > 1e6:
         return
     log(f"downloading {url}")
     with urllib.request.urlopen(url) as r, open(dst, "wb") as f:
@@ -99,6 +100,35 @@ def prep(a, cache: Path):
     shutil.copy(cache / "manifest_seg.csv", keep / "manifest_seg.csv")
 
 
+def fetch_segcq500(work: Path):
+    """Download every file of the Seg-CQ500 Zenodo record into work/segcq500 and print the tree, so the file
+    format and the CQ500 ids can be checked before it is used as an external test."""
+    import json as _json
+    dst = work / "segcq500"
+    if (dst / "DONE").exists():
+        return dst
+    dst.mkdir(parents=True, exist_ok=True)
+    try:
+        rec = _json.load(urllib.request.urlopen(SEGCQ500_API))
+        for f in rec.get("files", []):
+            name = f["key"]; url = f["links"]["self"]
+            log(f"Seg-CQ500: {name} ({f.get('size', 0) / 1e6:.0f} MB)")
+            download(url, dst / name)
+            if name.endswith(".zip"):
+                with zipfile.ZipFile(dst / name) as z:
+                    z.extractall(dst / name[:-4])
+                (dst / name).unlink()
+        (dst / "DONE").write_text("ok")
+    except Exception as e:                                    # external test is optional; never stop the run
+        log(f"Seg-CQ500 download failed: {e}")
+        return None
+    files = sorted(p for p in dst.rglob("*") if p.is_file())
+    log(f"Seg-CQ500: {len(files)} files; first 30:")
+    for p in files[:30]:
+        print("   ", p.relative_to(dst), f"{p.stat().st_size / 1e3:.0f} kB", flush=True)
+    return dst
+
+
 def link_classifiers(a, runs: Path):
     hits = sorted(glob.glob(f"{a.input}/**/tuned_bilstm_s0/best.pt", recursive=True))
     if not hits:
@@ -115,8 +145,8 @@ def link_classifiers(a, runs: Path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=["prep", "frozen", "tune", "final"], required=True)
-    ap.add_argument("--exp", default=None, help="winner for --stage final")
+    ap.add_argument("--stage", choices=["prep", "day1", "day2"], required=True)
+    ap.add_argument("--exp", default="seg_ft", help="U-Net winner for --stage day2 (seg_frozen or seg_ft)")
     ap.add_argument("--work", default="/kaggle/working"); ap.add_argument("--input", default="/kaggle/input")
     ap.add_argument("--set", nargs="*", default=[])
     a = ap.parse_args()
@@ -126,15 +156,15 @@ def main():
     G = max(torch.cuda.device_count(), 1)
     xs = ["--set", f"workers={2 if G > 1 else 4}", *a.set]
     prep(a, cache)
+    fetch_segcq500(work)
     if a.stage == "prep":
         return
     link_classifiers(a, runs)
-    jobs = {"frozen": [("seg_frozen", 0)],
-            "tune": [("seg_ft", 0), ("seg_mtl_l1", 0), ("seg_mtl_l05", 0)],
-            "final": [(a.exp, 1), (a.exp, 2)]}[a.stage]
+    jobs = {"day1": [("seg_frozen", 0), ("seg_ft", 0)],
+            "day2": [("maskrcnn", 0), (a.exp, 1), (a.exp, 2)]}[a.stage]
     old = sorted(glob.glob(f"{a.input}/**/runs_seg", recursive=True))
     for o in old:                                            # earlier versions' finished runs
-        for d in Path(o).glob("seg_*_s[0-9]"):
+        for d in list(Path(o).glob("seg_*_s[0-9]")) + list(Path(o).glob("maskrcnn_s[0-9]")):
             if (d / "TRAIN_DONE").exists() and not (out / d.name).exists():
                 shutil.copytree(d, out / d.name)
     todo = [j for j in jobs if not (out / f"{j[0]}_s{j[1]}" / "TRAIN_DONE").exists()]
@@ -147,8 +177,13 @@ def main():
                 if not q:
                     return
                 exp, seed = q.pop(0)
-            run([sys.executable, "-m", "ich.train_seg", "--cache", cache, "--runs", runs, "--exp", exp,
-                 "--seed", seed, "--out", out, *xs], gpu=gpu if G > 1 else None, tag=f"{exp}_s{seed}")
+            if exp == "maskrcnn":
+                cmd = [sys.executable, "-m", "ich.maskrcnn", "--cache", cache, "--seed", seed, "--out", out,
+                       "--workers", 2 if G > 1 else 4]
+            else:
+                cmd = [sys.executable, "-m", "ich.train_seg", "--cache", cache, "--runs", runs, "--exp", exp,
+                       "--seed", seed, "--out", out, *xs]
+            run(cmd, gpu=gpu if G > 1 else None, tag=f"{exp}_s{seed}")
 
     for g in range(min(G, len(todo)) or 1):
         t = threading.Thread(target=worker, args=(g,)); t.start(); threads.append(t)
@@ -158,10 +193,18 @@ def main():
     rows = []
     for d in sorted(out.glob("seg_*_s[0-9]")):
         if (d / "history.csv").exists():
-            h = pd.read_csv(d / "history.csv"); b = h.loc[h.val_dice_any.idxmax()]
+            h = pd.read_csv(d / "history.csv")
+            if "val_dice_any" not in h:
+                continue
+            b = h.loc[h.val_dice_any.idxmax()]
             rows.append({"run": d.name, "best_epoch": int(b.epoch), "val_dice_any": b.val_dice_any,
                          "val_dice_subtypes_mean": b.val_dice_subtypes_mean,
                          "rsna_val_auc_any": b.get("rsna_val_auc_any"), "minutes": h.sec.sum() / 60})
+    for d in sorted(out.glob("maskrcnn_s[0-9]")):
+        if (d / "history.csv").exists():
+            h = pd.read_csv(d / "history.csv"); b = h.loc[h.val_f1.idxmax()]
+            rows.append({"run": d.name, "best_epoch": int(b.epoch), "val_f1_iou01": b.val_f1,
+                         "val_ap": b.val_ap, "minutes": h.sec.sum() / 60})
     if rows:
         s = pd.DataFrame(rows); s.to_csv(out / "summary.csv", index=False); print(s.to_string(index=False))
     shutil.make_archive(str(work / "runs_seg"), "zip", out)
