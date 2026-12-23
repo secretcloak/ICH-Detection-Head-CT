@@ -131,6 +131,9 @@ def test_scores(route, items, cuts, agnostic=False):
                          for it, p, g in zip(items, preds, refs)])
     res = {"cuts": cuts, "all": score_dataset(list(zip(preds, refs)), 0.1), "semantic_from_instances": dice_any(preds, items)}
     res["all"]["f1_ci95"] = bootstrap_f1(vols)
+    from .seg_failures import failure_tables
+    fails = failure_tables(preds, refs, [it["scan_id"] for it in items], 0.1)
+    res["failures"] = fails[2]
     # BHSD patients that are in our RSNA train split (the U-Net encoder trained on them) or val split (used for
     # tuning the classifier) are left out of the no-overlap score
     keep = [i for i, it in enumerate(items) if it["rsna_split"] not in ("train", "val")]
@@ -138,7 +141,7 @@ def test_scores(route, items, cuts, agnostic=False):
         res["no_overlap"] = score_dataset([(preds[i], refs[i]) for i in keep], 0.1)
         res["no_overlap"]["f1_ci95"] = bootstrap_f1(vols.iloc[keep])
         res["no_overlap"]["n_excluded_in_rsna_train_or_val"] = len(items) - len(keep)
-    return res, vols
+    return res, vols, fails
 
 
 def paired_compare(run_a: Path, run_b: Path, n=2000, seed=0, tag="test"):
@@ -192,7 +195,7 @@ def main(argv=None):
     else:
         cuts = json.loads((run / "cuts.json").read_text())
         agn = a.dataset == "segcq500"
-        res, vols = test_scores(route, items, cuts, agnostic=agn)
+        res, vols, (fail_ref, fail_pred, _) = test_scores(route, items, cuts, agnostic=agn)
         tag = "segcq500" if agn else "test"
         if route == "unet" and not agn:
             from .seg_metrics import evaluate_bhsd
@@ -200,6 +203,10 @@ def main(argv=None):
             res["semantic"], _ = evaluate_bhsd(model, man, a.cache, device, windows)
         (run / f"instances_{tag}.json").write_text(json.dumps(res, indent=2, default=float))
         vols.to_csv(run / f"instances_{tag}_volumes.csv", index=False)
+        fail_ref.to_csv(run / f"failures_{tag}_reference.csv", index=False)
+        fail_pred.to_csv(run / f"failures_{tag}_predicted.csv", index=False)
+        print("reference bleeds by outcome:", res["failures"]["reference_all"])
+        print("predicted bleeds by outcome:", res["failures"]["predicted_all"])
         keys = ("all_f1", "f1_ci95", "all_f1_iou05", "all_ap", "all_pq") + (() if agn else ("countable_f1", "diffuse_f1"))
         print(json.dumps({**{k: res["all"][k] for k in keys}, **res["semantic_from_instances"]}, indent=2, default=float))
 

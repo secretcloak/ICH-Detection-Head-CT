@@ -52,3 +52,22 @@ def test_linking():
 if __name__ == "__main__":
     test_split(); test_perfect_and_empty(); test_unet_route(); test_linking()
     print("ALL INSTANCE TESTS PASSED")
+
+
+def test_failure_types():
+    from ich.instances import Bleed
+    from ich.seg_failures import classify
+    def box(z0, z1, r0, r1, c0, c1, cls=2):
+        m = np.zeros((6, 40, 40), bool); m[z0:z1, r0:r1, c0:c1] = True
+        return Bleed(cls, m, 1.0, float(m.sum()))
+    gt = [box(0, 3, 0, 10, 0, 10), box(0, 3, 0, 10, 12, 22), box(0, 3, 25, 38, 0, 20), box(4, 6, 30, 36, 30, 36),
+          box(0, 3, 30, 36, 30, 36, cls=5)]
+    pred = [box(0, 3, 0, 10, 0, 22),                                # matches gt 0 (IoU 0.45); gt 1 counts as merged
+            box(0, 3, 25, 26, 0, 20), box(0, 3, 37, 38, 0, 20),     # two thin pieces inside gt 2, each IoU < 0.1 -> split
+            box(0, 3, 30, 36, 30, 36, cls=3),                       # same place as gt 4, wrong subtype
+            box(0, 2, 0, 3, 36, 40)]                                # touches nothing -> false alarm
+    g, p = classify(pred, gt, 0.1)
+    assert [r["outcome"] for r in g] == ["found", "merged", "split", "missed", "wrong subtype"], g
+    assert [r["outcome"] for r in p][-1] == "false alarm"
+    g, p = classify(gt, gt, 0.1)
+    assert all(r["outcome"] == "found" for r in g) and all(r["outcome"] == "matched" for r in p)
