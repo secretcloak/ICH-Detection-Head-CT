@@ -63,8 +63,13 @@ def main(argv=None):
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     tables, errs = [], []
     for exp in a.exps:
-        runs = sorted({r for d in a.runs for r in Path(d).rglob(f"{exp}_s[0-9]") if r.is_dir()}, key=lambda r: r.name)
-        runs = [r for r in runs if (r / "predictions.csv").exists()]
+        found = sorted({r for d in a.runs for r in Path(d).rglob(f"{exp}_s[0-9]")
+                        if r.is_dir() and (r / "predictions.csv").exists()}, key=lambda r: (r.name, str(r)))
+        runs, seen = [], set()
+        for r in found:                      # the same run can sit in several datasets: count each seed once
+            if r.name in seen:
+                print(f"skipping duplicate copy of {r.name}: {r}"); continue
+            seen.add(r.name); runs.append(r)
         if not runs:
             print(f"{exp}: no predictions found"); continue
         per = []
