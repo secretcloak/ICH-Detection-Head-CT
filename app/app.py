@@ -1,8 +1,10 @@
 """Research-only triage demo. Upload an unseen head CT (zip of DICOMs or several .dcm files) and get:
 calibrated bleed probability, subtype probabilities, an uncertainty estimate, a per-slice score curve,
-and Grad-CAM heatmaps on the most suspicious slices.
+and Grad-CAM heatmaps on the most suspicious slices. With --seg-run it also outlines each bleed found by the
+segmentation U-Net, with its subtype and volume.
 
-python app/app.py --run runs/proposed_bilstm_s0      (add --share on Kaggle/Colab for a public link)"""
+python app/app.py --run runs/proposed_bilstm_s0      (add --share on Kaggle/Colab for a public link)
+python app/app.py --run runs/tuned_bilstm_s0 --seg-run runs_seg/seg_ft_s0"""
 from __future__ import annotations
 
 import argparse
@@ -51,20 +53,24 @@ def pick_series(hdr: pd.DataFrame) -> pd.DataFrame:
     return hdr[hdr["series_uid"] == g.index[0]]
 
 
-def make_analyser(run_dir: str):
+def make_analyser(run_dir: str, seg_run: str | None = None):
     import matplotlib; matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model, cfg = load_run(Path(run_dir), device)
     met = json.loads((Path(run_dir) / "metrics.json").read_text())
     T, thr = met["temperature"], met["threshold"]
+    outliner = None
+    if seg_run:
+        from ich.seg_app import BleedOutliner
+        outliner = BleedOutliner(seg_run, device)
 
     def analyse(files):
         paths = collect_dicoms(files)
         if not paths:
-            return "Upload a zip of DICOM files or several .dcm files.", None, None, None
+            return "Upload a zip of DICOM files or several .dcm files.", None, None, None, "", None, []
         hdr = pick_series(scan_headers(paths, workers=2))
-        vol, spacing, _ = load_series(hdr)
+        vol, spacing, orig_px = load_series(hdr)
         warnings = []
         if not 2.0 <= spacing <= 7.5:
             warnings.append(f"slice spacing {spacing:.2f} mm is outside the 2–7.5 mm the model mostly saw in training")
@@ -91,25 +97,40 @@ def make_analyser(run_dir: str):
         ax.plot(p_slice, "o-", ms=3); ax.axhline(thr, ls="--", c="r", lw=1)
         ax.set_xlabel("slice (inferior → superior)"); ax.set_ylabel("P(bleed)"); ax.set_ylim(0, 1); fig.tight_layout()
         gallery = [(overlay(v[k], cams.get(k)), f"slice {k}: p={p_slice[k]:.2f}") for k in top]
-        return "\n".join(md), sub, fig, gallery
+        seg_md, seg_table, seg_gallery = "", None, []
+        if outliner is not None:
+            from ich.seg_app import legend_markdown, pixel_mm_224
+            pix, found = pixel_mm_224(hdr["path"].iloc[0], orig_px)
+            seg_table, seg_gallery, notes = outliner(vol, spacing, pix)
+            if not found:
+                notes.append("no pixel spacing in the DICOM header, so volumes assume 0.45 mm pixels")
+            n = len(seg_table)
+            seg_md = "\n".join([f"### Segmentation: {n} bleed region{'s' if n != 1 else ''} outlined" if n else
+                                 "### Segmentation: no bleed region above the size cut-off",
+                                 "Outlines come from a separate U-Net trained on 76 BHSD scans; volumes are rough "
+                                 "estimates. " + legend_markdown()] + [f"- ⚠️ {w}" for w in notes])
+        return "\n".join(md), sub, fig, gallery, seg_md, seg_table, seg_gallery
 
     return analyse
 
 
-def build(run_dir: str):
+def build(run_dir: str, seg_run: str | None = None):
     import gradio as gr
-    analyse = make_analyser(run_dir)
+    analyse = make_analyser(run_dir, seg_run)
     with gr.Blocks(title="ICH triage (research)") as demo:
         gr.Markdown("# Intracranial haemorrhage triage on head CT (research prototype)\n" + DISCLAIMER)
         inp = gr.File(file_count="multiple", label="DICOM files or a .zip of one scan")
         btn = gr.Button("Analyse", variant="primary")
         out_md = gr.Markdown(); out_lab = gr.Label(label="Subtype probabilities (uncalibrated)", num_top_classes=5)
         out_plot = gr.Plot(label="Per-slice score"); out_gal = gr.Gallery(label="Most suspicious slices with Grad-CAM", columns=3)
-        btn.click(analyse, inp, [out_md, out_lab, out_plot, out_gal])
+        seg_md = gr.Markdown(); seg_tab = gr.Dataframe(label="Bleeds found (largest first)", visible=bool(seg_run))
+        seg_gal = gr.Gallery(label="Bleed outlines on the slices with the most bleed", columns=3, visible=bool(seg_run))
+        btn.click(analyse, inp, [out_md, out_lab, out_plot, out_gal, seg_md, seg_tab, seg_gal])
     return demo
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--run", required=True); ap.add_argument("--share", action="store_true")
+    ap.add_argument("--seg-run", default=None, help="segmentation run folder (best.pt + cuts.json) for bleed outlines")
     a = ap.parse_args()
-    build(a.run).launch(share=a.share)
+    build(a.run, a.seg_run).launch(share=a.share)
