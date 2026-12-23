@@ -4,7 +4,7 @@ Reads <run>/predictions.csv for every run of the given experiments (all seeds), 
 patient ids, reader votes and fracture flags) and labelling/labels.csv (AI-made labels, see LABELS_README.md).
 Sensitivity and specificity use each run's RSNA-validation 90%-sensitivity threshold, as in evaluate.py.
 
-python -m ich.subgroups --runs runs --cache cache --exps tuned_bilstm dino_bilstm --out results/subgroups"""
+python -m ich.subgroups --runs runs_final runs_dino --cache cache --exps tuned_bilstm dino_bilstm --out results/subgroups"""
 from __future__ import annotations
 
 import argparse
@@ -54,7 +54,7 @@ def one_run(run: Path, man: pd.DataFrame, labels: pd.DataFrame, split="cq500_thi
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--runs", required=True); ap.add_argument("--cache", required=True)
+    ap.add_argument("--runs", nargs="+", required=True, help="one or more folders holding <exp>_s<seed> runs"); ap.add_argument("--cache", required=True)
     ap.add_argument("--labels", default=str(Path(__file__).resolve().parents[1] / "labelling" / "labels.csv"))
     ap.add_argument("--exps", nargs="+", default=["tuned_bilstm", "dino_bilstm"])
     ap.add_argument("--split", default="cq500_thick"); ap.add_argument("--out", default="subgroups")
@@ -63,7 +63,7 @@ def main(argv=None):
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     tables, errs = [], []
     for exp in a.exps:
-        runs = sorted(Path(a.runs).glob(f"{exp}_s[0-9]"))
+        runs = sorted({r for d in a.runs for r in Path(d).rglob(f"{exp}_s[0-9]") if r.is_dir()}, key=lambda r: r.name)
         runs = [r for r in runs if (r / "predictions.csv").exists()]
         if not runs:
             print(f"{exp}: no predictions found"); continue
