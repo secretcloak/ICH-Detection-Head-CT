@@ -16,7 +16,66 @@ from .data import SUBTYPES
 N_OUT = len(SUBTYPES)
 
 
+# Local copy of the facebook/dinov2-small architecture, used when the Hub cannot be reached (offline evaluation,
+# the prototype app). The weights then come from the trained checkpoint, so nothing is lost.
+HF_FALLBACK_CONFIGS = {
+    "facebook/dinov2-small": dict(model_type="dinov2", hidden_size=384, num_hidden_layers=12, num_attention_heads=6,
+                                  mlp_ratio=4, image_size=518, patch_size=14, layerscale_value=1.0),
+}
+
+
+class HFViTEncoder(nn.Module):
+    """A Hugging Face ViT backbone (e.g. DINOv2) used as the per-slice encoder.
+
+    Input: (N,3,H,W) windowed CT in [0,1]. It is normalised with the ImageNet statistics the backbone was pretrained
+    with. Output: [CLS token, mean of patch tokens] (the DINOv2 linear-probe feature), so num_features = 2 x width.
+    The patch tokens are also reshaped to a (N,D,h,w) map and passed through `cam_layer` (an identity) so Grad-CAM
+    can hook a spatial map exactly as it does on a CNN's last conv layer."""
+
+    def __init__(self, name: str, pretrained: bool, grad_ckpt: bool = True):
+        super().__init__()
+        from transformers import AutoConfig, AutoModel
+        if pretrained:
+            self.vit = AutoModel.from_pretrained(name)
+        else:
+            try:
+                conf = AutoConfig.from_pretrained(name)
+            except OSError:
+                from transformers import CONFIG_MAPPING
+                kw = dict(HF_FALLBACK_CONFIGS[name]); conf = CONFIG_MAPPING[kw.pop("model_type")](**kw)
+            self.vit = AutoModel.from_config(conf)
+        if grad_ckpt:
+            self.vit.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        c = self.vit.config
+        self.patch = c.patch_size
+        self.n_prefix = 1 + int(getattr(c, "num_register_tokens", 0) or 0)
+        self.num_features = 2 * c.hidden_size
+        self.cam_layer = nn.Identity()
+        self.register_buffer("mean", torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1), persistent=False)
+        self.register_buffer("std", torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1), persistent=False)
+
+    def layer_groups(self):
+        """Parameter lists from the input end to the output end (embeddings, block 1..L, final norm), used for
+        layer-wise learning-rate decay."""
+        groups = [list(self.vit.embeddings.parameters())]
+        groups += [list(b.parameters()) for b in self.vit.encoder.layer]
+        seen = {id(p) for g in groups for p in g}
+        groups.append([p for p in self.vit.parameters() if id(p) not in seen])
+        return groups
+
+    def forward(self, x):
+        x = (x - self.mean) / self.std
+        tok = self.vit(pixel_values=x).last_hidden_state            # (N, prefix + h*w, D), already layer-normed
+        cls, pt = tok[:, 0], tok[:, self.n_prefix:]
+        h, w = x.shape[-2] // self.patch, x.shape[-1] // self.patch
+        fmap = self.cam_layer(pt.transpose(1, 2).reshape(pt.shape[0], -1, h, w))
+        return torch.cat([cls, fmap.mean((2, 3))], 1)
+
+
 def build_encoder(name: str, pretrained: bool):
+    if name.startswith("hf:"):
+        m = HFViTEncoder(name[3:], pretrained)
+        return m, m.num_features
     if name.startswith("timm:"):
         import timm
         m = timm.create_model(name[5:], pretrained=pretrained, num_classes=0)
