@@ -21,8 +21,10 @@ def prepare(vol_hu: np.ndarray, cfg: dict) -> tuple[torch.Tensor, torch.Tensor, 
 
 
 def last_conv(model):
-    """Last conv layer of a CNN encoder, used for Grad-CAM. ViTs have only a patch-embedding conv, whose CAM is
-    meaningless, so they return None (no CAM)."""
+    """Last conv layer of a CNN encoder, used for Grad-CAM. For the HF ViT encoder it is the reshaped map of
+    last-layer patch tokens. Other ViTs return None (no CAM)."""
+    if hasattr(model.encoder, "cam_layer"):      # HF ViT encoder: patch-token map reshaped to (N,D,h,w)
+        return model.encoder.cam_layer
     if hasattr(model.encoder, "blocks"):
         return None
     convs = [m for m in model.encoder.modules() if isinstance(m, torch.nn.Conv2d)]
