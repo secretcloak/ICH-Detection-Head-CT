@@ -49,3 +49,26 @@ if TUNED is not None:
     })
     if not TUNED:   # the untuned model won: its ablations are the original abl_* configs, nothing to retrain
         FINAL = ["proposed_bilstm", "abl_no_multiwindow", "abl_no_sequence", "abl_no_thick_aug"]
+
+# ---- Pretrained Hugging Face foundation model as the slice encoder (post-interim extension) -------------------
+# DINOv2 ViT-S/14 (facebook/dinov2-small, self-supervised on LVD-142M). Same data, splits, windows and heads as the
+# CNN models, so only the encoder changes. Step 1 picks the fine-tuning recipe for the slice model on RSNA validation
+# (seed 0; CQ500 is never looked at). Step 2 trains the winner as `dino_slice` (3 seeds) and puts the tuned BiLSTM
+# recipe on top of it as `dino_bilstm`, warm-started from dino_slice exactly as tuned_bilstm is from mw_cnn.
+HF_ENCODER = "hf:facebook/dinov2-small"
+_DS = dict(EXPERIMENTS["mw_cnn"], encoder=HF_ENCODER, head_lr_mult=10.0)
+DINO_TUNING = {
+    "dino_tune_lr5e5": dict(_DS, lr=5e-5, llrd=0.75),     # gentle: protects the pretrained features
+    "dino_tune_lr15e5": dict(_DS, lr=1.5e-4, llrd=0.65),  # stronger adaptation of the top blocks, stronger decay
+}
+EXPERIMENTS.update(DINO_TUNING)
+_DINO_FILE = Path(__file__).with_name("dino_tuned.json")
+DINO_WINNER = json.loads(_DINO_FILE.read_text())["winner"] if _DINO_FILE.exists() else None
+DINO_FINAL = ["dino_slice", "dino_bilstm"]
+if DINO_WINNER is not None:
+    _W = EXPERIMENTS[DINO_WINNER]
+    EXPERIMENTS["dino_slice"] = dict(_W)
+    # tuned BiLSTM recipe (from ich/tuned.json) with the DINOv2 encoder, warm-started from dino_slice
+    _TB = dict(EXPERIMENTS.get("tuned_bilstm", _P))
+    EXPERIMENTS["dino_bilstm"] = dict(_TB, encoder=HF_ENCODER, llrd=_W["llrd"],
+                                      init_exp="dino_slice" if _TB.get("init_exp") else None)
