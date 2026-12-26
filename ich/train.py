@@ -30,7 +30,25 @@ DEFAULTS = dict(encoder="resnet18", seq="bilstm", multiwindow=True, thickness_au
                 hidden=256, dropout=0.3, seq_layers=2,
                 # two-stage training: start from a trained slice-CNN run, optionally freeze it, and give the new
                 # sequence/head layers a larger learning rate. init_exp=None trains everything from ImageNet.
-                init_exp=None, runs_dir=None, freeze_encoder_epochs=0, head_lr_mult=1.0)
+                init_exp=None, runs_dir=None, freeze_encoder_epochs=0, head_lr_mult=1.0,
+                # layer-wise learning-rate decay for transformer encoders: block i of L gets lr * llrd**(L+1-i)
+                # (Clark et al., 2020; Bao et al., 2022). None = one learning rate for the whole encoder.
+                llrd=None)
+
+
+def param_groups(model, cfg):
+    """Optimiser groups: encoder (one group, or one per depth with layer-wise decay) + everything else at
+    lr * head_lr_mult. Returns (groups, max_lrs)."""
+    enc = list(model.encoder.parameters()); enc_ids = {id(p) for p in enc}
+    rest = [p for p in model.parameters() if id(p) not in enc_ids]
+    if cfg.get("llrd") and hasattr(model.encoder, "layer_groups"):
+        layers = model.encoder.layer_groups(); n = len(layers)
+        lrs = [cfg["lr"] * cfg["llrd"] ** (n - 1 - i) for i in range(n)]
+        groups = [{"params": g, "lr": lr} for g, lr in zip(layers, lrs)]
+    else:
+        lrs, groups = [cfg["lr"]], [{"params": enc, "lr": cfg["lr"]}]
+    groups.append({"params": rest, "lr": cfg["lr"] * cfg["head_lr_mult"]})
+    return groups, lrs + [cfg["lr"] * cfg["head_lr_mult"]]
 
 
 def warm_start(model, cfg, seed, device):
@@ -115,10 +133,8 @@ def main(argv=None):
     model = build_model(cfg).to(device)
     if cfg["init_exp"]:
         warm_start(model, cfg, a.seed, device)
-    enc = list(model.encoder.parameters()); enc_ids = {id(p) for p in enc}
-    rest = [p for p in model.parameters() if id(p) not in enc_ids]
-    lrs = [cfg["lr"], cfg["lr"] * cfg["head_lr_mult"]]
-    opt = torch.optim.AdamW([{"params": enc, "lr": lrs[0]}, {"params": rest, "lr": lrs[1]}], weight_decay=cfg["weight_decay"])
+    groups, lrs = param_groups(model, cfg)
+    opt = torch.optim.AdamW(groups, weight_decay=cfg["weight_decay"])
     steps = cfg["epochs"] * len(dl_tr)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lrs, total_steps=max(steps, 1), pct_start=0.1)
     scaler = torch.amp.GradScaler(enabled=device.type == "cuda")
