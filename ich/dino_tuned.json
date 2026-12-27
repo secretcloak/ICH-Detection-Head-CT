@@ -1,0 +1,4 @@
+{
+  "winner": "dino_tune_lr15e5",
+  "rule": "max RSNA-val AUROC(any), seed 0; ties<0.002 -> mean subtype AUROC"
+}
