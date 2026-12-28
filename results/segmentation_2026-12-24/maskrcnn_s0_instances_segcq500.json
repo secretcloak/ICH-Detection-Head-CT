@@ -1,0 +1,107 @@
+{
+  "cuts": {
+    "score_cut": 0.7,
+    "link_iou": 0.05,
+    "min_diam_mm": 3.0
+  },
+  "all": {
+    "n_volumes": 50,
+    "count_err_mean_abs": 2.44,
+    "ml_err_median_abs": 5.656503564746915,
+    "all_n_ref": 187,
+    "all_n_pred": 221,
+    "all_precision": 0.3665158371040724,
+    "all_recall": 0.43315508021390375,
+    "all_f1": 0.39705882352941174,
+    "all_f1_iou05": 0.1715686274509804,
+    "all_ap": 0.3290502030769696,
+    "all_pq": 0.11427075306232636,
+    "countable_n_ref": 187,
+    "countable_n_pred": 221,
+    "countable_precision": 0.3665158371040724,
+    "countable_recall": 0.43315508021390375,
+    "countable_f1": 0.39705882352941174,
+    "countable_f1_iou05": 0.1715686274509804,
+    "countable_ap": 0.3290502030769696,
+    "countable_pq": 0.11427075306232636,
+    "diffuse_n_ref": 0,
+    "diffuse_n_pred": 0,
+    "diffuse_precision": NaN,
+    "diffuse_recall": NaN,
+    "diffuse_f1": NaN,
+    "diffuse_f1_iou05": NaN,
+    "diffuse_ap": NaN,
+    "diffuse_pq": NaN,
+    "epidural_n_ref": 187,
+    "epidural_n_pred": 221,
+    "epidural_precision": 0.3665158371040724,
+    "epidural_recall": 0.43315508021390375,
+    "epidural_f1": 0.39705882352941174,
+    "epidural_f1_iou05": 0.1715686274509804,
+    "epidural_ap": 0.3290502030769696,
+    "epidural_pq": 0.11427075306232636,
+    "intraparenchymal_n_ref": 0,
+    "intraparenchymal_n_pred": 0,
+    "intraparenchymal_precision": NaN,
+    "intraparenchymal_recall": NaN,
+    "intraparenchymal_f1": NaN,
+    "intraparenchymal_f1_iou05": NaN,
+    "intraparenchymal_ap": NaN,
+    "intraparenchymal_pq": NaN,
+    "intraventricular_n_ref": 0,
+    "intraventricular_n_pred": 0,
+    "intraventricular_precision": NaN,
+    "intraventricular_recall": NaN,
+    "intraventricular_f1": NaN,
+    "intraventricular_f1_iou05": NaN,
+    "intraventricular_ap": NaN,
+    "intraventricular_pq": NaN,
+    "subarachnoid_n_ref": 0,
+    "subarachnoid_n_pred": 0,
+    "subarachnoid_precision": NaN,
+    "subarachnoid_recall": NaN,
+    "subarachnoid_f1": NaN,
+    "subarachnoid_f1_iou05": NaN,
+    "subarachnoid_ap": NaN,
+    "subarachnoid_pq": NaN,
+    "subdural_n_ref": 0,
+    "subdural_n_pred": 0,
+    "subdural_precision": NaN,
+    "subdural_recall": NaN,
+    "subdural_f1": NaN,
+    "subdural_f1_iou05": NaN,
+    "subdural_ap": NaN,
+    "subdural_pq": NaN,
+    "f1_ci95": [
+      0.3316304324972141,
+      0.4891663248564395
+    ]
+  },
+  "semantic_from_instances": {
+    "dice_any_mean": 0.6026665112946362,
+    "dice_any_global": 0.6685958667315425
+  },
+  "failures": {
+    "reference": {
+      "epidural": {
+        "found": 81,
+        "merged": 4,
+        "missed": 100,
+        "split": 2
+      }
+    },
+    "reference_all": {
+      "missed": 100,
+      "found": 81,
+      "merged": 4,
+      "split": 2
+    },
+    "predicted_all": {
+      "false alarm": 87,
+      "matched": 81,
+      "other": 53
+    },
+    "missed_median_ml": 0.15098245668131233,
+    "found_median_ml": 6.184515874480415
+  }
+}

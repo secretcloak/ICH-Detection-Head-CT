@@ -1,0 +1,1576 @@
+Title: ich-bleed-segmentation
+URL: https://www.kaggle.com/code/luqmanshahzad/ich-bleed-segmentation/log?scriptVersionId=387099312
+Source element: <div>
+---
+Luqman Shahzad · 42m ago · 33 views · Private
+arrow_drop_up
+0
+lock
+Share
+edit
+Edit
+file_download
+Download
+more_vert
+ich-bleed-segmentation
+edit
+Notebook
+Input
+Output
+Logs
+Comments (0)
+Settings
+Logs
+file_download
+Download Logs
+check_circle
+Successfully ran in 1602.2s
+Accelerator
+GPU T4 x2
+Environment
+Latest Container Image
+Output
+416.98 MB
+Time
+#
+Log Message
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+4bdbaa2 (grafted, HEAD -> main, origin/main, origin/HEAD) Subgroup breakdown: count each run once when several datasets hold copies
+[18:50:25 +0.00h] cache view /tmp/cache -> /kaggle/input/datasets/luqmanshahzad/ich-cache
+[18:50:30 +0.01h] reusing BHSD cache from an earlier version
+[18:50:33 +0.01h] reusing Seg-CQ500 cache
+==> /kaggle/working/runs_seg/maskrcnn_s0/cuts.json <==
+{
+"score_cut": 0.7,
+"link_iou": 0.05,
+"min_diam_mm": 3.0
+}
+==> /kaggle/working/runs_seg/seg_frozen_s0/cuts.json <==
+{
+"p_cut": 0.6,
+"min_diam_mm": 5.0
+}
+==> /kaggle/working/runs_seg/seg_ft_s0/cuts.json <==
+{
+"p_cut": 0.5,
+"min_diam_mm": 5.0
+}
+==> /kaggle/working/runs_seg/seg_ft_s1/cuts.json <==
+{
+"p_cut": 0.7,
+"min_diam_mm": 5.0
+}
+==> /kaggle/working/runs_seg/seg_ft_s2/cuts.json <==
+{
+"p_cut": 0.6,
+"min_diam_mm": 5.0
+}== maskrcnn_s0 bhsd
+maskrcnn predict: 0%| | 0/96 [00:00<?, ?it/s] maskrcnn predict: 9%|████▎ | 9/96 [00:30<04:58, 3.43s/it] maskrcnn predict: 9%|████▎ | 9/96 [00:50<04:58, 3.43s/it] maskrcnn predict: 20%|████████▉ | 19/96 [01:01<04:06, 3.20s/it] maskrcnn predict: 20%|████████▉ | 19/96 [01:20<04:06, 3.20s/it] maskrcnn predict: 29%|█████████████▏ | 28/96 [01:31<03:42, 3.28s/it] maskrcnn predict: 29%|█████████████▏ | 28/96 [01:50<03:42, 3.28s/it] maskrcnn predict: 38%|████████████████▉ | 36/96 [02:05<03:36, 3.61s/it] maskrcnn predict: 38%|████████████████▉ | 36/96 [02:20<03:36, 3.61s/it] maskrcnn predict: 48%|█████████████████████▌ | 46/96 [02:37<02:52, 3.44s/it] maskrcnn predict: 48%|█████████████████████▌ | 46/96 [02:50<02:52, 3.44s/it] maskrcnn predict: 58%|██████████████████████████▎ | 56/96 [03:10<02:16, 3.41s/it] maskrcnn predict: 58%|██████████████████████████▎ | 56/96 [03:30<02:16, 3.41s/it] maskrcnn predict: 68%|██████████████████████████████▍ | 65/96 [03:41<01:45, 3.41s/it] maskrcnn predict: 68%|██████████████████████████████▍ | 65/96 [04:00<01:45, 3.41s/it] maskrcnn predict: 78%|███████████████████████████████████▏ | 75/96 [04:13<01:10, 3.35s/it] maskrcnn predict: 78%|███████████████████████████████████▏ | 75/96 [04:30<01:10, 3.35s/it] maskrcnn predict: 88%|███████████████████████████████████████▍ | 84/96 [04:43<00:40, 3.35s/it] maskrcnn predict: 88%|███████████████████████████████████████▍ | 84/96 [05:00<00:40, 3.35s/it] maskrcnn predict: 97%|███████████████████████████████████████████▌ | 93/96 [05:16<00:10, 3.45s/it] maskrcnn predict: 100%|█████████████████████████████████████████████| 96/96 [05:26<00:00, 3.41s/it]
+reference bleeds by outcome: {'missed': 489, 'found': 349, 'merged': 49, 'wrong subtype': 29, 'poor overlap': 26, 'split': 16}
+predicted bleeds by outcome: {'other': 457, 'matched': 349, 'false alarm': 262}
+{
+"all_f1": 0.3445212240868707,
+"f1_ci95": [
+0.31481306448225166,
+0.37487153416986857
+],
+"all_f1_iou05": 0.12833168805528133,
+"all_ap": 0.24758380809364178,
+"all_pq": 0.08375420814123676,
+"countable_f1": 0.3365695792880259,
+"diffuse_f1": 0.34801136363636365,
+"dice_any_mean": 0.5043009563659763,
+"dice_any_global": 0.6434946883935523
+}
+== maskrcnn_s0 segcq500
+left out (implausibly large reference mask): CQ500-CT-108
+maskrcnn predict: 0%| | 0/50 [00:00<?, ?it/s] maskrcnn predict: 20%|█████████ | 10/50 [00:32<02:09, 3.23s/it] maskrcnn predict: 20%|█████████ | 10/50 [00:50<02:09, 3.23s/it] maskrcnn predict: 40%|██████████████████ | 20/50 [01:05<01:38, 3.28s/it] maskrcnn predict: 40%|██████████████████ | 20/50 [01:20<01:38, 3.28s/it] maskrcnn predict: 60%|███████████████████████████ | 30/50 [01:35<01:03, 3.15s/it] maskrcnn predict: 60%|███████████████████████████ | 30/50 [01:50<01:03, 3.15s/it] maskrcnn predict: 78%|███████████████████████████████████ | 39/50 [02:06<00:35, 3.25s/it] maskrcnn predict: 78%|███████████████████████████████████ | 39/50 [02:20<00:35, 3.25s/it] maskrcnn predict: 98%|████████████████████████████████████████████ | 49/50 [02:37<00:03, 3.22s/it] maskrcnn predict: 100%|█████████████████████████████████████████████| 50/50 [02:40<00:00, 3.22s/it]
+reference bleeds by outcome: {'missed': 100, 'found': 81, 'merged': 4, 'split': 2}
+predicted bleeds by outcome: {'false alarm': 87, 'matched': 81, 'other': 53}
+{
+"all_f1": 0.39705882352941174,
+"f1_ci95": [
+0.3316304324972141,
+0.4891663248564395
+],
+"all_f1_iou05": 0.1715686274509804,
+"all_ap": 0.3290502030769696,
+"all_pq": 0.11427075306232636,
+"dice_any_mean": 0.6026665112946362,
+"dice_any_global": 0.6685958667315425
+}
+== seg_ft_s0 bhsd
+unet predict: 0%| | 0/96 [00:00<?, ?it/s] unet predict: 100%|█████████████████████████████████████████████████| 96/96 [00:24<00:00, 3.91it/s]
+BHSD eval: 0%| | 0/96 [00:00<?, ?it/s] BHSD eval: 77%|████████████████████████████████████████ | 74/96 [00:30<00:08, 2.47it/s] BHSD eval: 100%|████████████████████████████████████████████████████| 96/96 [00:39<00:00, 2.45it/s]
+reference bleeds by outcome: {'missed': 562, 'found': 267, 'merged': 50, 'poor overlap': 35, 'wrong subtype': 25, 'split': 19}
+predicted bleeds by outcome: {'other': 427, 'matched': 267, 'false alarm': 251}
+{
+"all_f1": 0.28060956384655805,
+"f1_ci95": [
+0.2488325918637086,
+0.3131576921966847
+],
+"all_f1_iou05": 0.08302679978980557,
+"all_ap": 0.15646314183805787,
+"all_pq": 0.052928574262523044,
+"countable_f1": 0.268370607028754,
+"diffuse_f1": 0.28660924040720437,
+"dice_any_mean": 0.46986858269787285,
+"dice_any_global": 0.6244511926734453
+}
+== seg_ft_s0 segcq500
+left out (implausibly large reference mask): CQ500-CT-108
+unet predict: 0%| | 0/50 [00:00<?, ?it/s] unet predict: 100%|█████████████████████████████████████████████████| 50/50 [00:12<00:00, 4.07it/s]
+reference bleeds by outcome: {'missed': 104, 'found': 74, 'merged': 4, 'split': 3, 'poor overlap': 2}
+predicted bleeds by outcome: {'matched': 74, 'false alarm': 74, 'other': 42}
+{
+"all_f1": 0.3925729442970822,
+"f1_ci95": [
+0.3260275415757393,
+0.4791758040935672
+],
+"all_f1_iou05": 0.1909814323607427,
+"all_ap": 0.31665244295365047,
+"all_pq": 0.12005955119017919,
+"dice_any_mean": 0.5713413177943053,
+"dice_any_global": 0.6323497209903339
+}
+== seg_ft_s1 bhsd
+unet predict: 0%| | 0/96 [00:00<?, ?it/s] unet predict: 100%|█████████████████████████████████████████████████| 96/96 [00:24<00:00, 3.96it/s]
+BHSD eval: 0%| | 0/96 [00:00<?, ?it/s] BHSD eval: 76%|███████████████████████████████████████▌ | 73/96 [00:30<00:09, 2.43it/s] BHSD eval: 100%|████████████████████████████████████████████████████| 96/96 [00:39<00:00, 2.41it/s]
+reference bleeds by outcome: {'missed': 524, 'found': 281, 'merged': 64, 'poor overlap': 34, 'wrong subtype': 32, 'split': 23}
+predicted bleeds by outcome: {'other': 480, 'false alarm': 369, 'matched': 281}
+{
+"all_f1": 0.26915708812260536,
+"f1_ci95": [
+0.2415702639017246,
+0.29566633203990556
+],
+"all_f1_iou05": 0.07854406130268199,
+"all_ap": 0.1500961521690413,
+"all_pq": 0.049692579301936574,
+"countable_f1": 0.26521060842433697,
+"diffuse_f1": 0.2709053213545266,
+"dice_any_mean": 0.4879683988612795,
+"dice_any_global": 0.6529347032862653
+}
+== seg_ft_s1 segcq500
+left out (implausibly large reference mask): CQ500-CT-108
+unet predict: 0%| | 0/50 [00:00<?, ?it/s] unet predict: 100%|█████████████████████████████████████████████████| 50/50 [00:12<00:00, 4.06it/s]
+reference bleeds by outcome: {'missed': 91, 'found': 84, 'poor overlap': 6, 'merged': 5, 'split': 1}
+predicted bleeds by outcome: {'false alarm': 110, 'matched': 84, 'other': 43}
+{
+"all_f1": 0.39622641509433965,
+"f1_ci95": [
+0.3177912034218705,
+0.4829839255325692
+],
+"all_f1_iou05": 0.18867924528301888,
+"all_ap": 0.3656058083505269,
+"all_pq": 0.12233160538852723,
+"dice_any_mean": 0.6088852289145232,
+"dice_any_global": 0.6713266239707227
+}
+== seg_ft_s2 bhsd
+unet predict: 0%| | 0/96 [00:00<?, ?it/s] unet predict: 100%|█████████████████████████████████████████████████| 96/96 [00:24<00:00, 3.99it/s]
+BHSD eval: 0%| | 0/96 [00:00<?, ?it/s] BHSD eval: 77%|████████████████████████████████████████ | 74/96 [00:30<00:08, 2.44it/s] BHSD eval: 100%|████████████████████████████████████████████████████| 96/96 [00:39<00:00, 2.42it/s]
+reference bleeds by outcome: {'missed': 559, 'found': 258, 'merged': 56, 'wrong subtype': 29, 'split': 28, 'poor overlap': 28}
+predicted bleeds by outcome: {'other': 432, 'matched': 258, 'false alarm': 245}
+{
+"all_f1": 0.27258320126782887,
+"f1_ci95": [
+0.2411152737332557,
+0.30599657017858123
+],
+"all_f1_iou05": 0.09508716323296355,
+"all_ap": 0.16170661326696972,
+"all_pq": 0.06066340491071226,
+"countable_f1": 0.27303754266211605,
+"diffuse_f1": 0.2723794950267789,
+"dice_any_mean": 0.45917829690530526,
+"dice_any_global": 0.6323554503845316
+}
+== seg_ft_s2 segcq500
+left out (implausibly large reference mask): CQ500-CT-108
+unet predict: 0%| | 0/50 [00:00<?, ?it/s] unet predict: 100%|█████████████████████████████████████████████████| 50/50 [00:12<00:00, 3.99it/s]
+reference bleeds by outcome: {'missed': 103, 'found': 72, 'merged': 7, 'poor overlap': 3, 'split': 2}
+predicted bleeds by outcome: {'false alarm': 87, 'matched': 72, 'other': 45}
+{
+"all_f1": 0.36828644501278773,
+"f1_ci95": [
+0.29217742816562875,
+0.4579337186295948
+],
+"all_f1_iou05": 0.17391304347826086,
+"all_ap": 0.29576459011781236,
+"all_pq": 0.11354161004650565,
+"dice_any_mean": 0.5622581640345561,
+"dice_any_global": 0.6280079182910093
+}
+== compare bhsd 0
+{
+"a": "seg_ft_s0",
+"b": "maskrcnn_s0",
+"f1_a": 0.28060956384655805,
+"f1_b": 0.3445212240868707,
+"diff_b_minus_a": 0.06391166024031264,
+"ci95": [
+0.03570919653997577,
+0.09104556723611584
+],
+"p_two_sided": 0.0,
+"n_volumes": 96
+}
+== compare bhsd 1
+{
+"a": "seg_ft_s1",
+"b": "maskrcnn_s0",
+"f1_a": 0.26915708812260536,
+"f1_b": 0.3445212240868707,
+"diff_b_minus_a": 0.07536413596426533,
+"ci95": [
+0.05053192280168862,
+0.1030078879726831
+],
+"p_two_sided": 0.0,
+"n_volumes": 96
+}
+== compare bhsd 2
+{
+"a": "seg_ft_s2",
+"b": "maskrcnn_s0",
+"f1_a": 0.27258320126782887,
+"f1_b": 0.3445212240868707,
+"diff_b_minus_a": 0.07193802281904182,
+"ci95": [
+0.045339448942288044,
+0.09865131800273741
+],
+"p_two_sided": 0.0,
+"n_volumes": 96
+}
+== compare segcq500 0
+{
+"a": "seg_ft_s0",
+"b": "maskrcnn_s0",
+"f1_a": 0.3925729442970822,
+"f1_b": 0.39705882352941174,
+"diff_b_minus_a": 0.004485879232329515,
+"ci95": [
+-0.04905768542718908,
+0.05510463155714173
+],
+"p_two_sided": 0.861,
+"n_volumes": 50
+}
+== compare segcq500 1
+{
+"a": "seg_ft_s1",
+"b": "maskrcnn_s0",
+"f1_a": 0.39622641509433965,
+"f1_b": 0.39705882352941174,
+"diff_b_minus_a": 0.0008324084350720962,
+"ci95": [
+-0.05224467079980598,
+0.05843641420668011
+],
+"p_two_sided": 0.9554999999999999,
+"n_volumes": 50
+}
+== compare segcq500 2
+{
+"a": "seg_ft_s2",
+"b": "maskrcnn_s0",
+"f1_a": 0.36828644501278773,
+"f1_b": 0.39705882352941174,
+"diff_b_minus_a": 0.02877237851662401,
+"ci95": [
+-0.02287704494164838,
+0.07902090415802365
+],
+"p_two_sided": 0.2695,
+"n_volumes": 50
+}
+== maskrcnn_s0/instances_test.json
+{
+"cuts": {
+"score_cut": 0.7,
+"link_iou": 0.05,
+"min_diam_mm": 3.0
+},
+"all": {
+"n_volumes": 96,
+"count_err_mean_abs": 4.3125,
+"ml_err_median_abs": 3.226418902184559,
+"all_n_ref": 958,
+"all_n_pred": 1068,
+"all_precision": 0.3267790262172285,
+"all_recall": 0.36430062630480164,
+"all_f1": 0.3445212240868707,
+"all_f1_iou05": 0.12833168805528133,
+"all_ap": 0.24758380809364178,
+"all_pq": 0.08375420814123676,
+"countable_n_ref": 254,
+"countable_n_pred": 364,
+"countable_precision": 0.2857142857142857,
+"countable_recall": 0.4094488188976378,
+"countable_f1": 0.3365695792880259,
+"countable_f1_iou05": 0.1650485436893204,
+"countable_ap": 0.2930907673299523,
+"countable_pq": 0.11392809270112146,
+"diffuse_n_ref": 704,
+"diffuse_n_pred": 704,
+"diffuse_precision": 0.34801136363636365,
+"diffuse_recall": 0.34801136363636365,
+"diffuse_f1": 0.34801136363636365,
+"diffuse_f1_iou05": 0.11221590909090909,
+"diffuse_ap": 0.23194876934381853,
+"diffuse_pq": 0.07051027301481012,
+"epidural_n_ref": 15,
+"epidural_n_pred": 19,
+"epidural_precision": 0.15789473684210525,
+"epidural_recall": 0.2,
+"epidural_f1": 0.17647058823529413,
+"epidural_f1_iou05": 0.0,
+"epidural_ap": 0.04722222222222223,
+"epidural_pq": 0.0,
+"intraparenchymal_n_ref": 129,
+"intraparenchymal_n_pred": 182,
+"intraparenchymal_precision": 0.4340659340659341,
+"intraparenchymal_recall": 0.6124031007751938,
+"intraparenchymal_f1": 0.5080385852090032,
+"intraparenchymal_f1_iou05": 0.3022508038585209,
+"intraparenchymal_ap": 0.5029394981839544,
+"intraparenchymal_pq": 0.2111356938298259,
+"intraventricular_n_ref": 152,
+"intraventricular_n_pred": 245,
+"intraventricular_precision": 0.45714285714285713,
+"intraventricular_recall": 0.7368421052631579,
+"intraventricular_f1": 0.5642317380352645,
+"intraventricular_f1_iou05": 0.29219143576826195,
+"intraventricular_ap": 0.5991005302703968,
+"intraventricular_pq": 0.1881319539776326,
+"subarachnoid_n_ref": 552,
+"subarachnoid_n_pred": 459,
+"subarachnoid_precision": 0.289760348583878,
+"subarachnoid_recall": 0.24094202898550723,
+"subarachnoid_f1": 0.26310583580613256,
+"subarachnoid_f1_iou05": 0.04154302670623145,
+"subarachnoid_ap": 0.12020512651192854,
+"subarachnoid_pq": 0.02432253083653067,
+"subdural_n_ref": 110,
+"subdural_n_pred": 163,
+"subdural_precision": 0.13496932515337423,
+"subdural_recall": 0.2,
+"subdural_f1": 0.16117216117216118,
+"subdural_f1_iou05": 0.029304029304029304,
+"subdural_ap": 0.06232499052784567,
+"subdural_pq": 0.0173786099202095,
+"f1_ci95": [
+0.31481306448225166,
+0.37487153416986857
+]
+},
+"semantic_from_instances": {
+"dice_any_mean": 0.5043009563659763,
+"dice_any_global": 0.6434946883935523
+},
+"failures": {
+"reference": {
+"epidural": {
+"found": 3,
+"merged": 2,
+"missed": 2,
+"poor overlap": 2,
+"split": 2,
+"wrong subtype": 4
+},
+"intraparenchymal": {
+"found": 79,
+"merged": 6,
+"missed": 35,
+"poor overlap": 1,
+"split": 1,
+"wrong subtype": 7
+},
+"intraventricular": {
+"found": 112,
+"merged": 4,
+"missed": 32,
+"poor overlap": 1,
+"split": 2,
+"wrong subtype": 1
+},
+"subarachnoid": {
+"found": 133,
+"merged": 23,
+"missed": 358,
+"poor overlap": 17,
+"split": 7,
+"wrong subtype": 14
+},
+"subdural": {
+"found": 22,
+"merged": 14,
+"missed": 62,
+"poor overlap": 5,
+"split": 4,
+"wrong subtype": 3
+}
+},
+"reference_all": {
+"missed": 489,
+"found": 349,
+"merged": 49,
+"wrong subtype": 29,
+"poor overlap": 26,
+"split": 16
+},
+"predicted_all": {
+"other": 457,
+"matched": 349,
+"false alarm": 262
+},
+"missed_median_ml": 0.12456154336734691,
+"found_median_ml": 1.202377998583776
+},
+"no_overlap": {
+"n_volumes": 83,
+"count_err_mean_abs": 4.506024096385542,
+"ml_err_median_abs": 3.177162821888924,
+"all_n_ref": 849,
+"all_n_pred": 935,
+"all_precision": 0.32620320855614976,
+"all_recall": 0.35924617196702,
+"all_f1": 0.3419282511210762,
+"all_f1_iou05": 0.1210762331838565,
+"all_ap": 0.2440278216320049,
+"all_pq": 0.07817554147637598,
+"countable_n_ref": 219,
+"countable_n_pred": 317,
+"countable_precision": 0.277602523659306,
+"countable_recall": 0.4018264840182648,
+"countable_f1": 0.3283582089552239,
+"countable_f1_iou05": 0.16044776119402984,
+"countable_ap": 0.2966666866283865,
+"countable_pq": 0.10983180809592198,
+"diffuse_n_ref": 630,
+"diffuse_n_pred": 618,
+"diffuse_precision": 0.3511326860841424,
+"diffuse_recall": 0.34444444444444444,
+"diffuse_f1": 0.34775641025641024,
+"diffuse_f1_iou05": 0.10416666666666667,
+"diffuse_ap": 0.2249976279146437,
+"diffuse_pq": 0.06457958081285303,
+"epidural_n_ref": 15,
+"epidural_n_pred": 17,
+"epidural_precision": 0.17647058823529413,
+"epidural_recall": 0.2,
+"epidural_f1": 0.1875,
+"epidural_f1_iou05": 0.0,
+"epidural_ap": 0.050793650793650794,
+"epidural_pq": 0.0,
+"intraparenchymal_n_ref": 109,
+"intraparenchymal_n_pred": 150,
+"intraparenchymal_precision": 0.44666666666666666,
+"intraparenchymal_recall": 0.6146788990825688,
+"intraparenchymal_f1": 0.5173745173745173,
+"intraparenchymal_f1_iou05": 0.30115830115830117,
+"intraparenchymal_ap": 0.5284205971192609,
+"intraparenchymal_pq": 0.2089787205837722,
+"intraventricular_n_ref": 126,
+"intraventricular_n_pred": 203,
+"intraventricular_precision": 0.458128078817734,
+"intraventricular_recall": 0.7380952380952381,
+"intraventricular_f1": 0.5653495440729484,
+"intraventricular_f1_iou05": 0.2735562310030395,
+"intraventricular_ap": 0.5953177685082089,
+"intraventricular_pq": 0.1734708353962758,
+"subarachnoid_n_ref": 504,
+"subarachnoid_n_pred": 415,
+"subarachnoid_precision": 0.2987951807228916,
+"subarachnoid_recall": 0.24603174603174602,
+"subarachnoid_f1": 0.26985854189336234,
+"subarachnoid_f1_iou05": 0.04352557127312296,
+"subarachnoid_ap": 0.12270340342420726,
+"subarachnoid_pq": 0.025596748649690797,
+"subdural_n_ref": 95,
+"subdural_n_pred": 150,
+"subdural_precision": 0.12,
+"subdural_recall": 0.18947368421052632,
+"subdural_f1": 0.1469387755102041,
+"subdural_f1_iou05": 0.0326530612244898,
+"subdural_ap": 0.05796621647178485,
+"subdural_pq": 0.019364736768233443,
+"f1_ci95": [
+0.3119347414302299,
+0.3738905177832364
+],
+"n_excluded_in_rsna_train_or_val": 13
+}
+}
+== seg_ft_s0/instances_test.json
+{
+"cuts": {
+"p_cut": 0.5,
+"min_diam_mm": 5.0
+},
+"all": {
+"n_volumes": 96,
+"count_err_mean_abs": 4.739583333333333,
+"ml_err_median_abs": 4.901849821274981,
+"all_n_ref": 958,
+"all_n_pred": 945,
+"all_precision": 0.28253968253968254,
+"all_recall": 0.278705636743215,
+"all_f1": 0.28060956384655805,
+"all_f1_iou05": 0.08302679978980557,
+"all_ap": 0.15646314183805787,
+"all_pq": 0.052928574262523044,
+"countable_n_ref": 254,
+"countable_n_pred": 372,
+"countable_precision": 0.22580645161290322,
+"countable_recall": 0.33070866141732286,
+"countable_f1": 0.268370607028754,
+"countable_f1_iou05": 0.134185303514377,
+"countable_ap": 0.23568013093624232,
+"countable_pq": 0.08850612936615156,
+"diffuse_n_ref": 704,
+"diffuse_n_pred": 573,
+"diffuse_precision": 0.3193717277486911,
+"diffuse_recall": 0.2599431818181818,
+"diffuse_f1": 0.28660924040720437,
+"diffuse_f1_iou05": 0.05794831636648395,
+"diffuse_ap": 0.12791040270132423,
+"diffuse_pq": 0.03548804999089309,
+"epidural_n_ref": 15,
+"epidural_n_pred": 0,
+"epidural_precision": NaN,
+"epidural_recall": 0.0,
+"epidural_f1": 0.0,
+"epidural_f1_iou05": 0.0,
+"epidural_ap": 0.0,
+"epidural_pq": 0.0,
+"intraparenchymal_n_ref": 129,
+"intraparenchymal_n_pred": 195,
+"intraparenchymal_precision": 0.3384615384615385,
+"intraparenchymal_recall": 0.5116279069767442,
+"intraparenchymal_f1": 0.4074074074074074,
+"intraparenchymal_f1_iou05": 0.25308641975308643,
+"intraparenchymal_ap": 0.40330410643379005,
+"intraparenchymal_pq": 0.16780368617868396,
+"intraventricular_n_ref": 152,
+"intraventricular_n_pred": 198,
+"intraventricular_precision": 0.4494949494949495,
+"intraventricular_recall": 0.5855263157894737,
+"intraventricular_f1": 0.5085714285714286,
+"intraventricular_f1_iou05": 0.18285714285714286,
+"intraventricular_ap": 0.358962965493355,
+"intraventricular_pq": 0.11317447423329509,
+"subarachnoid_n_ref": 552,
+"subarachnoid_n_pred": 375,
+"subarachnoid_precision": 0.25066666666666665,
+"subarachnoid_recall": 0.17028985507246377,
+"subarachnoid_f1": 0.20280474649406688,
+"subarachnoid_f1_iou05": 0.010787486515641856,
+"subarachnoid_ap": 0.06255094364944905,
+"subarachnoid_pq": 0.006156606102176043,
+"subdural_n_ref": 110,
+"subdural_n_pred": 177,
+"subdural_precision": 0.1016949152542373,
+"subdural_recall": 0.16363636363636364,
+"subdural_f1": 0.1254355400696864,
+"subdural_f1_iou05": 0.006968641114982578,
+"subdural_ap": 0.05691552006844665,
+"subdural_pq": 0.0036112984714887987,
+"f1_ci95": [
+0.2488325918637086,
+0.3131576921966847
+]
+},
+"semantic_from_instances": {
+"dice_any_mean": 0.46986858269787285,
+"dice_any_global": 0.6244511926734453
+},
+"failures": {
+"reference": {
+"epidural": {
+"found": 0,
+"merged": 1,
+"missed": 5,
+"poor overlap": 1,
+"split": 5,
+"wrong subtype": 3
+},
+"intraparenchymal": {
+"found": 66,
+"merged": 6,
+"missed": 34,
+"poor overlap": 6,
+"split": 4,
+"wrong subtype": 13
+},
+"intraventricular": {
+"found": 89,
+"merged": 8,
+"missed": 50,
+"poor overlap": 3,
+"split": 1,
+"wrong subtype": 1
+},
+"subarachnoid": {
+"found": 94,
+"merged": 25,
+"missed": 407,
+"poor overlap": 16,
+"split": 3,
+"wrong subtype": 7
+},
+"subdural": {
+"found": 18,
+"merged": 10,
+"missed": 66,
+"poor overlap": 9,
+"split": 6,
+"wrong subtype": 1
+}
+},
+"reference_all": {
+"missed": 562,
+"found": 267,
+"merged": 50,
+"poor overlap": 35,
+"wrong subtype": 25,
+"split": 19
+},
+"predicted_all": {
+"other": 427,
+"matched": 267,
+"false alarm": 251
+},
+"missed_median_ml": 0.13651148971627775,
+"found_median_ml": 1.5763247919329682
+},
+"no_overlap": {
+"n_volumes": 83,
+"count_err_mean_abs": 4.975903614457831,
+"ml_err_median_abs": 4.9270156929867115,
+"all_n_ref": 849,
+"all_n_pred": 832,
+"all_precision": 0.28125,
+"all_recall": 0.2756183745583039,
+"all_f1": 0.27840571088637717,
+"all_f1_iou05": 0.07376561570493753,
+"all_ap": 0.15621650107721208,
+"all_pq": 0.04692813644013231,
+"countable_n_ref": 219,
+"countable_n_pred": 332,
+"countable_precision": 0.21987951807228914,
+"countable_recall": 0.3333333333333333,
+"countable_f1": 0.26497277676951,
+"countable_f1_iou05": 0.12704174228675136,
+"countable_ap": 0.2351217503222569,
+"countable_pq": 0.08349988273850224,
+"diffuse_n_ref": 630,
+"diffuse_n_pred": 500,
+"diffuse_precision": 0.322,
+"diffuse_recall": 0.25555555555555554,
+"diffuse_f1": 0.2849557522123894,
+"diffuse_f1_iou05": 0.047787610619469026,
+"diffuse_ap": 0.12977208624483066,
+"diffuse_pq": 0.029095364572520065,
+"epidural_n_ref": 15,
+"epidural_n_pred": 0,
+"epidural_precision": NaN,
+"epidural_recall": 0.0,
+"epidural_f1": 0.0,
+"epidural_f1_iou05": 0.0,
+"epidural_ap": 0.0,
+"epidural_pq": 0.0,
+"intraparenchymal_n_ref": 109,
+"intraparenchymal_n_pred": 171,
+"intraparenchymal_precision": 0.32748538011695905,
+"intraparenchymal_recall": 0.5137614678899083,
+"intraparenchymal_f1": 0.4,
+"intraparenchymal_f1_iou05": 0.24285714285714285,
+"intraparenchymal_ap": 0.40399714637984424,
+"intraparenchymal_pq": 0.16061425974141946,
+"intraventricular_n_ref": 126,
+"intraventricular_n_pred": 162,
+"intraventricular_precision": 0.4382716049382716,
+"intraventricular_recall": 0.5634920634920635,
+"intraventricular_f1": 0.4930555555555556,
+"intraventricular_f1_iou05": 0.1527777777777778,
+"intraventricular_ap": 0.35812342410173886,
+"intraventricular_pq": 0.09434231982718919,
+"subarachnoid_n_ref": 504,
+"subarachnoid_n_pred": 338,
+"subarachnoid_precision": 0.26627218934911245,
+"subarachnoid_recall": 0.17857142857142858,
+"subarachnoid_f1": 0.21377672209026127,
+"subarachnoid_f1_iou05": 0.011876484560570071,
+"subarachnoid_ap": 0.06966921061853329,
+"subarachnoid_pq": 0.006778116219379087,
+"subdural_n_ref": 95,
+"subdural_n_pred": 161,
+"subdural_precision": 0.10559006211180125,
+"subdural_recall": 0.17894736842105263,
+"subdural_f1": 0.1328125,
+"subdural_f1_iou05": 0.0078125,
+"subdural_ap": 0.06910431068838696,
+"subdural_pq": 0.0040486041457706455,
+"f1_ci95": [
+0.24767887741397673,
+0.3082441695504024
+],
+"n_excluded_in_rsna_train_or_val": 13
+},
+"semantic": {
+"n_volumes": 96,
+"n_with_bleed": 96,
+"dice_any": 0.4713692341719203,
+"iou_any": 0.35723531237667966,
+"dice_any_global": 0.6244163251635275,
+"ml_abs_err_median": 4.915284212320609,
+"ml_corr": 0.8511585318027649,
+"dice_epidural": 0.0,
+"n_epidural": 13,
+"dice_intraparenchymal": 0.5093302616822996,
+"n_intraparenchymal": 62,
+"dice_intraventricular": 0.44586630947977995,
+"n_intraventricular": 54,
+"dice_subarachnoid": 0.1566024819403881,
+"n_subarachnoid": 51,
+"dice_subdural": 0.18479890004897695,
+"n_subdural": 35,
+"dice_subtypes_mean": 0.2593195906302889
+}
+}
+== seg_ft_s1/instances_test.json
+{
+"cuts": {
+"p_cut": 0.7,
+"min_diam_mm": 5.0
+},
+"all": {
+"n_volumes": 96,
+"count_err_mean_abs": 5.5,
+"ml_err_median_abs": 4.138744890803121,
+"all_n_ref": 958,
+"all_n_pred": 1130,
+"all_precision": 0.24867256637168142,
+"all_recall": 0.29331941544885176,
+"all_f1": 0.26915708812260536,
+"all_f1_iou05": 0.07854406130268199,
+"all_ap": 0.1500961521690413,
+"all_pq": 0.049692579301936574,
+"countable_n_ref": 254,
+"countable_n_pred": 387,
+"countable_precision": 0.21963824289405684,
+"countable_recall": 0.3346456692913386,
+"countable_f1": 0.26521060842433697,
+"countable_f1_iou05": 0.11856474258970359,
+"countable_ap": 0.2427057802730123,
+"countable_pq": 0.07951468656514876,
+"diffuse_n_ref": 704,
+"diffuse_n_pred": 743,
+"diffuse_precision": 0.26379542395693134,
+"diffuse_recall": 0.2784090909090909,
+"diffuse_f1": 0.2709053213545266,
+"diffuse_f1_iou05": 0.0608154803040774,
+"diffuse_ap": 0.11776890560620365,
+"diffuse_pq": 0.0364818185861667,
+"epidural_n_ref": 15,
+"epidural_n_pred": 0,
+"epidural_precision": NaN,
+"epidural_recall": 0.0,
+"epidural_f1": 0.0,
+"epidural_f1_iou05": 0.0,
+"epidural_ap": 0.0,
+"epidural_pq": 0.0,
+"intraparenchymal_n_ref": 129,
+"intraparenchymal_n_pred": 163,
+"intraparenchymal_precision": 0.37423312883435583,
+"intraparenchymal_recall": 0.4728682170542636,
+"intraparenchymal_f1": 0.4178082191780822,
+"intraparenchymal_f1_iou05": 0.23972602739726026,
+"intraparenchymal_ap": 0.3820504121191282,
+"intraparenchymal_pq": 0.16208658828922543,
+"intraventricular_n_ref": 152,
+"intraventricular_n_pred": 198,
+"intraventricular_precision": 0.4292929292929293,
+"intraventricular_recall": 0.5592105263157895,
+"intraventricular_f1": 0.4857142857142857,
+"intraventricular_f1_iou05": 0.19428571428571428,
+"intraventricular_ap": 0.2918965262314338,
+"intraventricular_pq": 0.1170181215572059,
+"subarachnoid_n_ref": 552,
+"subarachnoid_n_pred": 545,
+"subarachnoid_precision": 0.2036697247706422,
+"subarachnoid_recall": 0.20108695652173914,
+"subarachnoid_f1": 0.2023701002734731,
+"subarachnoid_f1_iou05": 0.018231540565177756,
+"subarachnoid_ap": 0.06808210263243915,
+"subarachnoid_pq": 0.010786553280912612,
+"subdural_n_ref": 110,
+"subdural_n_pred": 224,
+"subdural_precision": 0.10714285714285714,
+"subdural_recall": 0.21818181818181817,
+"subdural_f1": 0.1437125748502994,
+"subdural_f1_iou05": 0.017964071856287425,
+"subdural_ap": 0.09239764630121064,
+"subdural_pq": 0.010897096729959638,
+"f1_ci95": [
+0.2415702639017246,
+0.29566633203990556
+]
+},
+"semantic_from_instances": {
+"dice_any_mean": 0.4879683988612795,
+"dice_any_global": 0.6529347032862653
+},
+"failures": {
+"reference": {
+"epidural": {
+"found": 0,
+"merged": 2,
+"missed": 4,
+"poor overlap": 0,
+"split": 6,
+"wrong subtype": 3
+},
+"intraparenchymal": {
+"found": 61,
+"merged": 10,
+"missed": 33,
+"poor overlap": 3,
+"split": 7,
+"wrong subtype": 15
+},
+"intraventricular": {
+"found": 85,
+"merged": 6,
+"missed": 56,
+"poor overlap": 1,
+"split": 1,
+"wrong subtype": 3
+},
+"subarachnoid": {
+"found": 111,
+"merged": 37,
+"missed": 376,
+"poor overlap": 18,
+"split": 3,
+"wrong subtype": 7
+},
+"subdural": {
+"found": 24,
+"merged": 9,
+"missed": 55,
+"poor overlap": 12,
+"split": 6,
+"wrong subtype": 4
+}
+},
+"reference_all": {
+"missed": 524,
+"found": 281,
+"merged": 64,
+"poor overlap": 34,
+"wrong subtype": 32,
+"split": 23
+},
+"predicted_all": {
+"other": 480,
+"false alarm": 369,
+"matched": 281
+},
+"missed_median_ml": 0.12456142172524443,
+"found_median_ml": 1.48985200881958
+},
+"no_overlap": {
+"n_volumes": 83,
+"count_err_mean_abs": 5.506024096385542,
+"ml_err_median_abs": 4.292284902779713,
+"all_n_ref": 849,
+"all_n_pred": 968,
+"all_precision": 0.25413223140495866,
+"all_recall": 0.28975265017667845,
+"all_f1": 0.27077600440286187,
+"all_f1_iou05": 0.0693450742982939,
+"all_ap": 0.14848709642015204,
+"all_pq": 0.04363165432396684,
+"countable_n_ref": 219,
+"countable_n_pred": 330,
+"countable_precision": 0.21515151515151515,
+"countable_recall": 0.3242009132420091,
+"countable_f1": 0.2586520947176685,
+"countable_f1_iou05": 0.1092896174863388,
+"countable_ap": 0.23898970945152398,
+"countable_pq": 0.07303129940384889,
+"diffuse_n_ref": 630,
+"diffuse_n_pred": 638,
+"diffuse_precision": 0.274294670846395,
+"diffuse_recall": 0.2777777777777778,
+"diffuse_f1": 0.27602523659305994,
+"diffuse_f1_iou05": 0.052050473186119876,
+"diffuse_ap": 0.11785045039840156,
+"diffuse_pq": 0.03090262818133652,
+"epidural_n_ref": 15,
+"epidural_n_pred": 0,
+"epidural_precision": NaN,
+"epidural_recall": 0.0,
+"epidural_f1": 0.0,
+"epidural_f1_iou05": 0.0,
+"epidural_ap": 0.0,
+"epidural_pq": 0.0,
+"intraparenchymal_n_ref": 109,
+"intraparenchymal_n_pred": 136,
+"intraparenchymal_precision": 0.36764705882352944,
+"intraparenchymal_recall": 0.45871559633027525,
+"intraparenchymal_f1": 0.40816326530612246,
+"intraparenchymal_f1_iou05": 0.22857142857142856,
+"intraparenchymal_ap": 0.380740658762883,
+"intraparenchymal_pq": 0.15300291648160957,
+"intraventricular_n_ref": 126,
+"intraventricular_n_pred": 165,
+"intraventricular_precision": 0.41818181818181815,
+"intraventricular_recall": 0.5476190476190477,
+"intraventricular_f1": 0.4742268041237113,
+"intraventricular_f1_iou05": 0.16494845360824742,
+"intraventricular_ap": 0.2759994565479063,
+"intraventricular_pq": 0.09834807291607003,
+"subarachnoid_n_ref": 504,
+"subarachnoid_n_pred": 473,
+"subarachnoid_precision": 0.22410147991543342,
+"subarachnoid_recall": 0.21031746031746032,
+"subarachnoid_f1": 0.21699078812691913,
+"subarachnoid_f1_iou05": 0.01842374616171955,
+"subarachnoid_ap": 0.07676954605599869,
+"subarachnoid_pq": 0.010813964498831444,
+"subdural_n_ref": 95,
+"subdural_n_pred": 194,
+"subdural_precision": 0.10824742268041238,
+"subdural_recall": 0.22105263157894736,
+"subdural_f1": 0.1453287197231834,
+"subdural_f1_iou05": 0.01384083044982699,
+"subdural_ap": 0.09182172599508681,
+"subdural_pq": 0.00902584371874983,
+"f1_ci95": [
+0.24122192123908387,
+0.2991908961031362
+],
+"n_excluded_in_rsna_train_or_val": 13
+},
+"semantic": {
+"n_volumes": 96,
+"n_with_bleed": 96,
+"dice_any": 0.49674980059858304,
+"iou_any": 0.37817293349923503,
+"dice_any_global": 0.6565732956588286,
+"ml_abs_err_median": 3.929697830305498,
+"ml_corr": 0.9131933390303323,
+"dice_epidural": 0.0,
+"n_epidural": 13,
+"dice_intraparenchymal": 0.47817100475755786,
+"n_intraparenchymal": 62,
+"dice_intraventricular": 0.43455082925638056,
+"n_intraventricular": 54,
+"dice_subarachnoid": 0.19515739351634745,
+"n_subarachnoid": 51,
+"dice_subdural": 0.23919195845230068,
+"n_subdural": 35,
+"dice_subtypes_mean": 0.26941423719651736
+}
+}
+== seg_ft_s2/instances_test.json
+{
+"cuts": {
+"p_cut": 0.6,
+"min_diam_mm": 5.0
+},
+"all": {
+"n_volumes": 96,
+"count_err_mean_abs": 5.052083333333333,
+"ml_err_median_abs": 5.182775482680567,
+"all_n_ref": 958,
+"all_n_pred": 935,
+"all_precision": 0.27593582887700535,
+"all_recall": 0.26931106471816285,
+"all_f1": 0.27258320126782887,
+"all_f1_iou05": 0.09508716323296355,
+"all_ap": 0.16170661326696972,
+"all_pq": 0.06066340491071226,
+"countable_n_ref": 254,
+"countable_n_pred": 332,
+"countable_precision": 0.24096385542168675,
+"countable_recall": 0.31496062992125984,
+"countable_f1": 0.27303754266211605,
+"countable_f1_iou05": 0.15017064846416384,
+"countable_ap": 0.24407127651198565,
+"countable_pq": 0.09972666377372176,
+"diffuse_n_ref": 704,
+"diffuse_n_pred": 603,
+"diffuse_precision": 0.29519071310116085,
+"diffuse_recall": 0.2528409090909091,
+"diffuse_f1": 0.2723794950267789,
+"diffuse_f1_iou05": 0.0703902065799541,
+"diffuse_ap": 0.12840248091803458,
+"diffuse_pq": 0.043149197034871745,
+"epidural_n_ref": 15,
+"epidural_n_pred": 0,
+"epidural_precision": NaN,
+"epidural_recall": 0.0,
+"epidural_f1": 0.0,
+"epidural_f1_iou05": 0.0,
+"epidural_ap": 0.0,
+"epidural_pq": 0.0,
+"intraparenchymal_n_ref": 129,
+"intraparenchymal_n_pred": 212,
+"intraparenchymal_precision": 0.32075471698113206,
+"intraparenchymal_recall": 0.5271317829457365,
+"intraparenchymal_f1": 0.39882697947214074,
+"intraparenchymal_f1_iou05": 0.25219941348973607,
+"intraparenchymal_ap": 0.429409404835058,
+"intraparenchymal_pq": 0.16841670158847866,
+"intraventricular_n_ref": 152,
+"intraventricular_n_pred": 242,
+"intraventricular_precision": 0.4049586776859504,
+"intraventricular_recall": 0.6447368421052632,
+"intraventricular_f1": 0.49746192893401014,
+"intraventricular_f1_iou05": 0.20812182741116753,
+"intraventricular_ap": 0.3819563377324007,
+"intraventricular_pq": 0.12826619186250826,
+"subarachnoid_n_ref": 552,
+"subarachnoid_n_pred": 361,
+"subarachnoid_precision": 0.22160664819944598,
+"subarachnoid_recall": 0.14492753623188406,
+"subarachnoid_f1": 0.17524644030668127,
+"subarachnoid_f1_iou05": 0.01095290251916758,
+"subarachnoid_ap": 0.05525501763426745,
+"subarachnoid_pq": 0.006417438040250945,
+"subdural_n_ref": 110,
+"subdural_n_pred": 120,
+"subdural_precision": 0.1,
+"subdural_recall": 0.10909090909090909,
+"subdural_f1": 0.10434782608695652,
+"subdural_f1_iou05": 0.008695652173913044,
+"subdural_ap": 0.06289044289044288,
+"subdural_pq": 0.004390129259694476,
+"f1_ci95": [
+0.2411152737332557,
+0.30599657017858123
+]
+},
+"semantic_from_instances": {
+"dice_any_mean": 0.45917829690530526,
+"dice_any_global": 0.6323554503845316
+},
+"failures": {
+"reference": {
+"epidural": {
+"found": 0,
+"merged": 1,
+"missed": 6,
+"poor overlap": 2,
+"split": 4,
+"wrong subtype": 2
+},
+"intraparenchymal": {
+"found": 68,
+"merged": 8,
+"missed": 36,
+"poor overlap": 3,
+"split": 7,
+"wrong subtype": 7
+},
+"intraventricular": {
+"found": 98,
+"merged": 9,
+"missed": 42,
+"poor overlap": 1,
+"split": 0,
+"wrong subtype": 2
+},
+"subarachnoid": {
+"found": 80,
+"merged": 30,
+"missed": 407,
+"poor overlap": 15,
+"split": 7,
+"wrong subtype": 13
+},
+"subdural": {
+"found": 12,
+"merged": 8,
+"missed": 68,
+"poor overlap": 7,
+"split": 10,
+"wrong subtype": 5
+}
+},
+"reference_all": {
+"missed": 559,
+"found": 258,
+"merged": 56,
+"wrong subtype": 29,
+"split": 28,
+"poor overlap": 28
+},
+"predicted_all": {
+"other": 432,
+"matched": 258,
+"false alarm": 245
+},
+"missed_median_ml": 0.13434381542346488,
+"found_median_ml": 1.504750676933781
+},
+"no_overlap": {
+"n_volumes": 83,
+"count_err_mean_abs": 5.120481927710843,
+"ml_err_median_abs": 6.140878091054551,
+"all_n_ref": 849,
+"all_n_pred": 816,
+"all_precision": 0.2708333333333333,
+"all_recall": 0.26030624263839813,
+"all_f1": 0.26546546546546546,
+"all_f1_iou05": 0.08408408408408409,
+"all_ap": 0.15689175254551638,
+"all_pq": 0.053313757650551186,
+"countable_n_ref": 219,
+"countable_n_pred": 290,
+"countable_precision": 0.23103448275862068,
+"countable_recall": 0.3059360730593607,
+"countable_f1": 0.2632612966601179,
+"countable_f1_iou05": 0.137524557956778,
+"countable_ap": 0.24112289925402666,
+"countable_pq": 0.09137459589440061,
+"diffuse_n_ref": 630,
+"diffuse_n_pred": 526,
+"diffuse_precision": 0.29277566539923955,
+"diffuse_recall": 0.24444444444444444,
+"diffuse_f1": 0.2664359861591695,
+"diffuse_f1_iou05": 0.06055363321799308,
+"diffuse_ap": 0.12481504702203611,
+"diffuse_pq": 0.03655513596705691,
+"epidural_n_ref": 15,
+"epidural_n_pred": 0,
+"epidural_precision": NaN,
+"epidural_recall": 0.0,
+"epidural_f1": 0.0,
+"epidural_f1_iou05": 0.0,
+"epidural_ap": 0.0,
+"epidural_pq": 0.0,
+"intraparenchymal_n_ref": 109,
+"intraparenchymal_n_pred": 180,
+"intraparenchymal_precision": 0.31666666666666665,
+"intraparenchymal_recall": 0.5229357798165137,
+"intraparenchymal_f1": 0.3944636678200692,
+"intraparenchymal_f1_iou05": 0.2422145328719723,
+"intraparenchymal_ap": 0.4322500825544206,
+"intraparenchymal_pq": 0.1609331118001727,
+"intraventricular_n_ref": 126,
+"intraventricular_n_pred": 202,
+"intraventricular_precision": 0.38613861386138615,
+"intraventricular_recall": 0.6190476190476191,
+"intraventricular_f1": 0.47560975609756095,
+"intraventricular_f1_iou05": 0.18292682926829268,
+"intraventricular_ap": 0.36466552864359736,
+"intraventricular_pq": 0.11097139099746547,
+"subarachnoid_n_ref": 504,
+"subarachnoid_n_pred": 324,
+"subarachnoid_precision": 0.2345679012345679,
+"subarachnoid_recall": 0.15079365079365079,
+"subarachnoid_f1": 0.18357487922705315,
+"subarachnoid_f1_iou05": 0.012077294685990338,
+"subarachnoid_ap": 0.06199953043506432,
+"subarachnoid_pq": 0.0070762330081511025,
+"subdural_n_ref": 95,
+"subdural_n_pred": 110,
+"subdural_precision": 0.09090909090909091,
+"subdural_recall": 0.10526315789473684,
+"subdural_f1": 0.0975609756097561,
+"subdural_f1_iou05": 0.0,
+"subdural_ap": 0.062042925967361724,
+"subdural_pq": 0.0,
+"f1_ci95": [
+0.2346660763696735,
+0.2994149233077111
+],
+"n_excluded_in_rsna_train_or_val": 13
+},
+"semantic": {
+"n_volumes": 96,
+"n_with_bleed": 96,
+"dice_any": 0.46476485561761444,
+"iou_any": 0.3527648009283573,
+"dice_any_global": 0.6358721596921123,
+"ml_abs_err_median": 5.032201527911242,
+"ml_corr": 0.8862956394053485,
+"dice_epidural": 0.0,
+"n_epidural": 13,
+"dice_intraparenchymal": 0.5109598403975965,
+"n_intraparenchymal": 62,
+"dice_intraventricular": 0.45336059049343186,
+"n_intraventricular": 54,
+"dice_subarachnoid": 0.1404443786271683,
+"n_subarachnoid": 51,
+"dice_subdural": 0.14544932129750193,
+"n_subdural": 35,
+"dice_subtypes_mean": 0.25004282616313966
+}
+}
+== maskrcnn_s0/instances_segcq500.json
+{
+"cuts": {
+"score_cut": 0.7,
+"link_iou": 0.05,
+"min_diam_mm": 3.0
+},
+"all": {
+"n_volumes": 50,
+"count_err_mean_abs": 2.44,
+"ml_err_median_abs": 5.656503564746915,
+"all_n_ref": 187,
+"all_n_pred": 221,
+"all_precision": 0.3665158371040724,
+"all_recall": 0.43315508021390375,
+"all_f1": 0.39705882352941174,
+"all_f1_iou05": 0.1715686274509804,
+"all_ap": 0.3290502030769696,
+"all_pq": 0.11427075306232636,
+"countable_n_ref": 187,
+"countable_n_pred": 221,
+"countable_precision": 0.3665158371040724,
+"countable_recall": 0.43315508021390375,
+"countable_f1": 0.39705882352941174,
+"countable_f1_iou05": 0.1715686274509804,
+"countable_ap": 0.3290502030769696,
+"countable_pq": 0.11427075306232636,
+"diffuse_n_ref": 0,
+"diffuse_n_pred": 0,
+"diffuse_precision": NaN,
+"diffuse_recall": NaN,
+"diffuse_f1": NaN,
+"diffuse_f1_iou05": NaN,
+"diffuse_ap": NaN,
+"diffuse_pq": NaN,
+"epidural_n_ref": 187,
+"epidural_n_pred": 221,
+"epidural_precision": 0.3665158371040724,
+"epidural_recall": 0.43315508021390375,
+"epidural_f1": 0.39705882352941174,
+"epidural_f1_iou05": 0.1715686274509804,
+"epidural_ap": 0.3290502030769696,
+"epidural_pq": 0.11427075306232636,
+"intraparenchymal_n_ref": 0,
+"intraparenchymal_n_pred": 0,
+"intraparenchymal_precision": NaN,
+"intraparenchymal_recall": NaN,
+"intraparenchymal_f1": NaN,
+"intraparenchymal_f1_iou05": NaN,
+"intraparenchymal_ap": NaN,
+"intraparenchymal_pq": NaN,
+"intraventricular_n_ref": 0,
+"intraventricular_n_pred": 0,
+"intraventricular_precision": NaN,
+"intraventricular_recall": NaN,
+"intraventricular_f1": NaN,
+"intraventricular_f1_iou05": NaN,
+"intraventricular_ap": NaN,
+"intraventricular_pq": NaN,
+"subarachnoid_n_ref": 0,
+"subarachnoid_n_pred": 0,
+"subarachnoid_precision": NaN,
+"subarachnoid_recall": NaN,
+"subarachnoid_f1": NaN,
+"subarachnoid_f1_iou05": NaN,
+"subarachnoid_ap": NaN,
+"subarachnoid_pq": NaN,
+"subdural_n_ref": 0,
+"subdural_n_pred": 0,
+"subdural_precision": NaN,
+"subdural_recall": NaN,
+"subdural_f1": NaN,
+"subdural_f1_iou05": NaN,
+"subdural_ap": NaN,
+"subdural_pq": NaN,
+"f1_ci95": [
+0.3316304324972141,
+0.4891663248564395
+]
+},
+"semantic_from_instances": {
+"dice_any_mean": 0.6026665112946362,
+"dice_any_global": 0.6685958667315425
+},
+"failures": {
+"reference": {
+"epidural": {
+"found": 81,
+"merged": 4,
+"missed": 100,
+"split": 2
+}
+},
+"reference_all": {
+"missed": 100,
+"found": 81,
+"merged": 4,
+"split": 2
+},
+"predicted_all": {
+"false alarm": 87,
+"matched": 81,
+"other": 53
+},
+"missed_median_ml": 0.15098245668131233,
+"found_median_ml": 6.184515874480415
+}
+}
+== seg_ft_s0/instances_segcq500.json
+{
+"cuts": {
+"p_cut": 0.5,
+"min_diam_mm": 5.0
+},
+"all": {
+"n_volumes": 50,
+"count_err_mean_abs": 2.14,
+"ml_err_median_abs": 5.0531042933734565,
+"all_n_ref": 187,
+"all_n_pred": 190,
+"all_precision": 0.3894736842105263,
+"all_recall": 0.39572192513368987,
+"all_f1": 0.3925729442970822,
+"all_f1_iou05": 0.1909814323607427,
+"all_ap": 0.31665244295365047,
+"all_pq": 0.12005955119017919,
+"countable_n_ref": 187,
+"countable_n_pred": 190,
+"countable_precision": 0.3894736842105263,
+"countable_recall": 0.39572192513368987,
+"countable_f1": 0.3925729442970822,
+"countable_f1_iou05": 0.1909814323607427,
+"countable_ap": 0.31665244295365047,
+"countable_pq": 0.12005955119017919,
+"diffuse_n_ref": 0,
+"diffuse_n_pred": 0,
+"diffuse_precision": NaN,
+"diffuse_recall": NaN,
+"diffuse_f1": NaN,
+"diffuse_f1_iou05": NaN,
+"diffuse_ap": NaN,
+"diffuse_pq": NaN,
+"epidural_n_ref": 187,
+"epidural_n_pred": 190,
+"epidural_precision": 0.3894736842105263,
+"epidural_recall": 0.39572192513368987,
+"epidural_f1": 0.3925729442970822,
+"epidural_f1_iou05": 0.1909814323607427,
+"epidural_ap": 0.31665244295365047,
+"epidural_pq": 0.12005955119017919,
+"intraparenchymal_n_ref": 0,
+"intraparenchymal_n_pred": 0,
+"intraparenchymal_precision": NaN,
+"intraparenchymal_recall": NaN,
+"intraparenchymal_f1": NaN,
+"intraparenchymal_f1_iou05": NaN,
+"intraparenchymal_ap": NaN,
+"intraparenchymal_pq": NaN,
+"intraventricular_n_ref": 0,
+"intraventricular_n_pred": 0,
+"intraventricular_precision": NaN,
+"intraventricular_recall": NaN,
+"intraventricular_f1": NaN,
+"intraventricular_f1_iou05": NaN,
+"intraventricular_ap": NaN,
+"intraventricular_pq": NaN,
+"subarachnoid_n_ref": 0,
+"subarachnoid_n_pred": 0,
+"subarachnoid_precision": NaN,
+"subarachnoid_recall": NaN,
+"subarachnoid_f1": NaN,
+"subarachnoid_f1_iou05": NaN,
+"subarachnoid_ap": NaN,
+"subarachnoid_pq": NaN,
+"subdural_n_ref": 0,
+"subdural_n_pred": 0,
+"subdural_precision": NaN,
+"subdural_recall": NaN,
+"subdural_f1": NaN,
+"subdural_f1_iou05": NaN,
+"subdural_ap": NaN,
+"subdural_pq": NaN,
+"f1_ci95": [
+0.3260275415757393,
+0.4791758040935672
+]
+},
+"semantic_from_instances": {
+"dice_any_mean": 0.5713413177943053,
+"dice_any_global": 0.6323497209903339
+},
+"failures": {
+"reference": {
+"epidural": {
+"found": 74,
+"merged": 4,
+"missed": 104,
+"poor overlap": 2,
+"split": 3
+}
+},
+"reference_all": {
+"missed": 104,
+"found": 74,
+"merged": 4,
+"split": 3,
+"poor overlap": 2
+},
+"predicted_all": {
+"matched": 74,
+"false alarm": 74,
+"other": 42
+},
+"missed_median_ml": 0.1718947724724661,
+"found_median_ml": 6.550698161475743
+}
+}
+== seg_ft_s1/instances_segcq500.json
+{
+"cuts": {
+"p_cut": 0.7,
+"min_diam_mm": 5.0
+},
+"all": {
+"n_volumes": 50,
+"count_err_mean_abs": 2.76,
+"ml_err_median_abs": 4.050943543938525,
+"all_n_ref": 187,
+"all_n_pred": 237,
+"all_precision": 0.35443037974683544,
+"all_recall": 0.44919786096256686,
+"all_f1": 0.39622641509433965,
+"all_f1_iou05": 0.18867924528301888,
+"all_ap": 0.3656058083505269,
+"all_pq": 0.12233160538852723,
+"countable_n_ref": 187,
+"countable_n_pred": 237,
+"countable_precision": 0.35443037974683544,
+"countable_recall": 0.44919786096256686,
+"countable_f1": 0.39622641509433965,
+"countable_f1_iou05": 0.18867924528301888,
+"countable_ap": 0.3656058083505269,
+"countable_pq": 0.12233160538852723,
+"diffuse_n_ref": 0,
+"diffuse_n_pred": 0,
+"diffuse_precision": NaN,
+"diffuse_recall": NaN,
+"diffuse_f1": NaN,
+"diffuse_f1_iou05": NaN,
+"diffuse_ap": NaN,
+"diffuse_pq": NaN,
+"epidural_n_ref": 187,
+"epidural_n_pred": 237,
+"epidural_precision": 0.35443037974683544,
+"epidural_recall": 0.44919786096256686,
+"epidural_f1": 0.39622641509433965,
+"epidural_f1_iou05": 0.18867924528301888,
+"epidural_ap": 0.3656058083505269,
+"epidural_pq": 0.12233160538852723,
+"intraparenchymal_n_ref": 0,
+"intraparenchymal_n_pred": 0,
+"intraparenchymal_precision": NaN,
+"intraparenchymal_recall": NaN,
+"intraparenchymal_f1": NaN,
+"intraparenchymal_f1_iou05": NaN,
+"intraparenchymal_ap": NaN,
+"intraparenchymal_pq": NaN,
+"intraventricular_n_ref": 0,
+"intraventricular_n_pred": 0,
+"intraventricular_precision": NaN,
+"intraventricular_recall": NaN,
+"intraventricular_f1": NaN,
+"intraventricular_f1_iou05": NaN,
+"intraventricular_ap": NaN,
+"intraventricular_pq": NaN,
+"subarachnoid_n_ref": 0,
+"subarachnoid_n_pred": 0,
+"subarachnoid_precision": NaN,
+"subarachnoid_recall": NaN,
+"subarachnoid_f1": NaN,
+"subarachnoid_f1_iou05": NaN,
+"subarachnoid_ap": NaN,
+"subarachnoid_pq": NaN,
+"subdural_n_ref": 0,
+"subdural_n_pred": 0,
+"subdural_precision": NaN,
+"subdural_recall": NaN,
+"subdural_f1": NaN,
+"subdural_f1_iou05": NaN,
+"subdural_ap": NaN,
+"subdural_pq": NaN,
+"f1_ci95": [
+0.3177912034218705,
+0.4829839255325692
+]
+},
+"semantic_from_instances": {
+"dice_any_mean": 0.6088852289145232,
+"dice_any_global": 0.6713266239707227
+},
+"failures": {
+"reference": {
+"epidural": {
+"found": 84,
+"merged": 5,
+"missed": 91,
+"poor overlap": 6,
+"split": 1
+}
+},
+"reference_all": {
+"missed": 91,
+"found": 84,
+"poor overlap": 6,
+"merged": 5,
+"split": 1
+},
+"predicted_all": {
+"false alarm": 110,
+"matched": 84,
+"other": 43
+},
+"missed_median_ml": 0.1467579630443414,
+"found_median_ml": 5.976714324826336
+}
+}
+== seg_ft_s2/instances_segcq500.json
+{
+"cuts": {
+"p_cut": 0.6,
+"min_diam_mm": 5.0
+},
+"all": {
+"n_volumes": 50,
+"count_err_mean_abs": 2.42,
+"ml_err_median_abs": 5.787963119410145,
+"all_n_ref": 187,
+"all_n_pred": 204,
+"all_precision": 0.35294117647058826,
+"all_recall": 0.3850267379679144,
+"all_f1": 0.36828644501278773,
+"all_f1_iou05": 0.17391304347826086,
+[cut off here: this tool result is too long to check for sensitive data, so what follows is left out. Read a smaller part.]
+Tab Context:
+- Executed on tabId: 672568410
+- Available tabs:
+  • tabId 672568410: "ich-bleed-segmentation" ("https://www.kaggle.com/code/luqmanshahzad/ich-bleed-segmentation/log?scriptVersionId=387099312")
