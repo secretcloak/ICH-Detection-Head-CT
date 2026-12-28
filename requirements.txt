@@ -1,6 +1,8 @@
 torch>=2.1
 torchvision>=0.16
 pydicom>=2.4
+pylibjpeg>=2.0          # decodes the JPEG-lossless files in CQ500
+pylibjpeg-libjpeg>=2.1
 nibabel          # BHSD NIfTI masks (segmentation)
 numpy
 pandas
