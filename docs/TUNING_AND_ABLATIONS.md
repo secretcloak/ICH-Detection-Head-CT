@@ -80,6 +80,27 @@ also run on the thin-slice CQ500 series, where thickness augmentation should mat
   Scans with incomplete or wrong coverage are worst (AUROC 0.77, n=11). Without multi-window input, specificity on artefact
   scans falls to 0.55. The subgroups are small and the labels are AI-made, so these are descriptive findings.
 
+## DINOv2 extension (2026-12-15, 3 seeds; full numbers in `results/dino_results_2026-12-15.md`)
+
+Question: does a self-supervised foundation-model encoder (DINOv2 ViT-S/14) generalise across sites better than
+the ImageNet ResNet-18? Everything else is kept fixed: data, splits, 3-window input, loss, threshold rule, evaluation.
+- **Tuning (RSNA val, seed 0):** lr 5e-5 / LLRD 0.75 gave 0.9644, and lr 1.5e-4 / LLRD 0.65 gave 0.9637. That is a tie under the
+  fixed 0.002 rule, so the tie-break on mean subtype AUROC (0.9317 vs 0.9291) chose lr 1.5e-4 / LLRD 0.65.
+
+| model | RSNA test | CQ500 thick | CQ500 thin | RSNA→CQ500 drop | spec @90% sens | pointing game | GPU ms/scan |
+|---|---|---|---|---|---|---|---|
+| mw_cnn (ResNet-18) | 0.939 | 0.895 | 0.867 | 0.044 | 0.753 | 0.274 | 36 |
+| tuned_bilstm (ResNet-18) | 0.942 | 0.907 | 0.873 | 0.035 | 0.793 | 0.274 | 38 |
+| dino_slice | 0.940 | 0.922 | 0.890 | 0.018 | 0.836 | 0.174 | 173 |
+| **dino_bilstm** | **0.950** | **0.938** | **0.906** | **0.012** | **0.872** | 0.172 | 183 |
+
+- DINOv2 beats ResNet-18 in the same head: dino_bilstm vs tuned_bilstm gives +0.024 / +0.035 / +0.035 on CQ500 thick
+  (p ≤ 0.018 on every seed) and +0.027 to +0.040 on thin. dino_slice vs mw_cnn is significant on 2 of 3 seeds.
+- Most of the gain is in transfer: the RSNA test AUROC rises by only 0.008, but the RSNA→CQ500 drop shrinks from 0.035 to 0.012.
+- The sequence head helps more on top of DINOv2 (significant on 2 of 3 seeds) than on top of ResNet-18 (1 of 3).
+- Trade-offs: about 5× latency, about 4× training time, and coarser Grad-CAM (pointing game 0.17 vs 0.27), although the top-slice
+  hit is similar or better (0.88 vs 0.84).
+
 ## Metrics reported for every run
 
 AUROC (any + subtypes, with bootstrap CI), sensitivity/specificity at the RSNA-val threshold for 90 % sensitivity,
@@ -95,3 +116,6 @@ top-slice hit against BHX boxes, GPU latency and CPU latency (4 threads) per who
 - [H] Howard J, Ruder S. Universal Language Model Fine-tuning for Text Classification. *ACL* 2018. https://aclanthology.org/P18-1031/
 - [K] Kumar A, Raghunathan A, Jones R, Ma T, Liang P. Fine-Tuning can Distort Pretrained Features and Underperform
   Out-of-Distribution. *ICLR* 2022. https://arxiv.org/abs/2202.10054
+- [O] Oquab M, et al. DINOv2: learning robust visual features without supervision. *TMLR* 2024. arXiv:2304.07193
+- [Ba] Baharoon M, et al. Evaluating general purpose vision foundation models for medical image analysis: DINOv2 on radiology benchmarks. arXiv:2312.02366, 2023.
+- [C] Clark K, et al. ELECTRA. *ICLR* 2020 (layer-wise learning-rate decay); Bao H, et al. BEiT. *ICLR* 2022.

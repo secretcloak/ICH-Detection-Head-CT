@@ -105,3 +105,16 @@ Base rates: 10 % of negatives and 10 % of positives have an artefact; 56 % of ne
 - **Artefacts mainly cost specificity.** Overall AUROC barely changes (0.897 vs 0.907), but specificity drops from 0.80 to 0.72. Metal (mostly dental, below the brain) does not hurt. The worst group is "other" (scans with incomplete or wrong coverage, AUROC 0.77). The 5 non-head series hardly move the overall number (0.907 → 0.909).
 - **Multi-window input helps most on artefact scans' specificity.** Without it, specificity on artefact scans is 0.55, vs 0.72 for the final model. This fits the idea that the bone and subdural windows help separate bright artefact from blood.
 - **Caveats:** the artefact subgroups are small (noise 12, streak 4), several have only 2–3 positives, and the labels are AI-made. Treat these as descriptive findings, not proven effects.
+
+## DINOv2 extension (added 2026-12-15, notebook ich-dinov2-finetune)
+
+Full tables and tests: `results/dino_results_2026-12-15.md`. These are 3-seed means; the evaluation is identical to the tables above.
+
+| model | RSNA test | CQ500 thick | CQ500 thin | thick subtype mean | spec | Brier temp | drop RSNA→CQ500 | pointing game | GPU ms |
+|---|---|---|---|---|---|---|---|---|---|
+| dino_slice | 0.940±0.007 | 0.922±0.014 | 0.890±0.017 | 0.908±0.030 | 0.836±0.035 | 0.123±0.023 | 0.018±0.008 | 0.174±0.052 | 173 |
+| **dino_bilstm** | **0.950±0.006** | **0.938±0.011** | **0.906±0.005** | **0.929±0.006** | **0.872±0.008** | **0.097±0.009** | **0.012±0.009** | 0.172±0.030 | 183 |
+
+dino_bilstm vs tuned_bilstm on CQ500 thick: +0.024 [0.002, 0.048] p=0.018, +0.035 [0.016, 0.056] p<0.001, +0.035 [0.014, 0.060] p<0.001.
+Now the best model; the AI-label subgroup analysis above was run for the ResNet models only.
+

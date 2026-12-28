@@ -153,6 +153,14 @@ The target thickness is drawn uniformly from 2.5–10 mm with probability 0.6 pe
 - **ResNet-18** [20]: small, fast, and well-understood. It is the default for all controlled comparisons.
 - **DeiT-tiny ViT** [21] (`mw_vit`): answers "do vision transformers transfer better under shift?" at a
   similar compute budget.
+- **DINOv2 ViT-S/14** [25] (`dino_slice`, `dino_bilstm`, added after the main experiments): a 22M-parameter ViT
+  pretrained by self-supervision on 142M curated natural images. Self-supervised features transfer to radiology tasks,
+  CT included, better than supervised ImageNet features in a published benchmark [26]. That makes it a strong
+  candidate for our main question, which is robustness under scanner and site shift. The slice feature is [CLS, mean
+  patch token]. Fine-tuning uses layer-wise learning-rate decay [27, 28], so the early, general layers move less than
+  the late ones. The aim is to keep the pretrained features (the same idea as warm start and freezing, see
+  TUNING_AND_ABLATIONS). Grad-CAM uses the 16×16 patch-token map. Two recipes were tuned on RSNA validation only,
+  with the selection rule fixed in advance.
 
 ---
 
@@ -241,3 +249,7 @@ check.
 22. Gal Y, Ghahramani Z. Dropout as a Bayesian approximation: representing model uncertainty in deep learning. *ICML* 2016.
 23. Geirhos R, et al. Shortcut learning in deep neural networks. *Nat Mach Intell* 2020;2:665–73.
 24. Yüce M, et al. Automatic segmentation and volumetric analysis of intracranial hemorrhages in brain CT images. *Eur J Radiol* 2025;184:111952. doi:10.1016/j.ejrad.2025.111952
+25. Oquab M, Darcet T, Moutakanni T, et al. DINOv2: learning robust visual features without supervision. *TMLR* 2024. arXiv:2304.07193
+26. Baharoon M, Qureshi W, Ouyang J, et al. Evaluating general purpose vision foundation models for medical image analysis: an experimental study of DINOv2 on radiology benchmarks. arXiv:2312.02366, 2023.
+27. Clark K, Luong M-T, Le QV, Manning CD. ELECTRA: pre-training text encoders as discriminators rather than generators. *ICLR* 2020.
+28. Bao H, Dong L, Piao S, Wei F. BEiT: BERT pre-training of image transformers. *ICLR* 2022.
