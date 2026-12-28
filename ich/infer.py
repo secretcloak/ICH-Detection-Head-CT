@@ -31,18 +31,21 @@ def last_conv(model):
     return convs[-1] if convs else None
 
 
-def predict_with_cam(model, x, mask, device, cam_slices: list[int] | None = None, mc_dropout: int = 0):
-    """Returns scan probs (6,), slice 'any' probs (S,), {slice: CAM (H,W) in [0,1]} and optional MC-dropout std."""
+def predict_with_cam(model, x, mask, device, cam_slices: list[int] | None = None, mc_dropout: int = 0,
+                     cam_top: int = 1):
+    """Returns scan probs (6,), slice 'any' probs (S,), {slice: CAM (H,W) in [0,1]} and optional MC-dropout std.
+    Without cam_slices, the cam_top highest-scoring slices get a CAM."""
     model.eval()
     x, mask = x.to(device), mask.to(device)
     layer = last_conv(model); acts = {}
     h = layer.register_forward_hook(lambda m, i, o: acts.__setitem__("a", o)) if layer is not None else None
+    hf = model.encoder.register_forward_hook(lambda m, i, o: acts.__setitem__("feat", o.detach()))
     cams = {}
     with torch.enable_grad(), torch.backends.cudnn.flags(enabled=False):
         scan_logits, slice_logits = model(x, mask)
         p_slice = torch.sigmoid(slice_logits[0, :, 0]).detach().cpu().numpy()
         if cam_slices is None:
-            cam_slices = [int(p_slice.argmax())]
+            cam_slices = [int(k) for k in np.argsort(-p_slice)[:cam_top]]
         if layer is not None:
             a = acts["a"]; a.retain_grad()
             for k in cam_slices:
@@ -54,6 +57,7 @@ def predict_with_cam(model, x, mask, device, cam_slices: list[int] | None = None
                 cams[k] = cam / (cam.max() + 1e-8)
     if h is not None:
         h.remove()
+    hf.remove()
     p_scan = torch.sigmoid(scan_logits[0]).detach().cpu().numpy()
     std = None
     if mc_dropout:
@@ -61,8 +65,16 @@ def predict_with_cam(model, x, mask, device, cam_slices: list[int] | None = None
         for m in model.modules():
             if isinstance(m, torch.nn.Dropout):
                 m.train()
-        with torch.no_grad():
-            samples = [torch.sigmoid(model(x, mask)[0][0, 0]).item() for _ in range(mc_dropout)]
+        # An encoder without dropout gives the same features on every pass, so they are computed only once.
+        reuse = not any(isinstance(m, torch.nn.Dropout) for m in model.encoder.modules())
+        if reuse:
+            model.encoder.forward = lambda _x: acts["feat"]
+        try:
+            with torch.no_grad():
+                samples = [torch.sigmoid(model(x, mask)[0][0, 0]).item() for _ in range(mc_dropout)]
+        finally:
+            if reuse:
+                del model.encoder.forward            # back to the class method
         model.eval(); std = float(np.std(samples))
     return p_scan, p_slice, cams, std
 
