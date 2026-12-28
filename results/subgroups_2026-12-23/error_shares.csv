@@ -1,0 +1,7 @@
+exp,run,threshold,false_negatives,fn_with_calcification,fn_with_artefact,false_positives,fp_with_calcification,fp_with_artefact
+tuned_bilstm,tuned_bilstm_s0,0.10158944591881584,31,16,4,48,25,5
+tuned_bilstm,tuned_bilstm_s1,0.1037486268663797,27,14,3,52,29,9
+tuned_bilstm,tuned_bilstm_s2,0.08299414454696316,26,18,1,59,29,8
+dino_bilstm,dino_bilstm_s0,0.0751764044989544,27,13,4,32,19,4
+dino_bilstm,dino_bilstm_s1,0.34753711302634266,21,10,2,31,14,4
+dino_bilstm,dino_bilstm_s2,0.28032075875201534,26,12,4,35,18,6
