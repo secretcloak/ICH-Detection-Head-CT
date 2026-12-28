@@ -1,0 +1,14 @@
+{
+  "winner": "tune_warm_small",
+  "overrides": {
+    "init_exp": "mw_cnn",
+    "epochs": 4,
+    "lr": 0.0001,
+    "head_lr_mult": 10.0,
+    "freeze_encoder_epochs": 1,
+    "hidden": 128,
+    "seq_layers": 1,
+    "dropout": 0.5
+  },
+  "rule": "max RSNA-val AUROC(any), seed 0; ties<0.002 -> mean subtype AUROC"
+}
