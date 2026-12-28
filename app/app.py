@@ -4,7 +4,11 @@ and Grad-CAM heatmaps on the most suspicious slices. With --seg-run it also outl
 segmentation U-Net, with its subtype and volume.
 
 python app/app.py --run runs/proposed_bilstm_s0      (add --share on Kaggle/Colab for a public link)
-python app/app.py --run runs/tuned_bilstm_s0 --seg-run runs_seg/seg_ft_s0"""
+python app/app.py --run runs/tuned_bilstm_s0 --seg-run runs_seg/seg_ft_s0
+python app/app.py --run runs/tuned_bilstm_s0 --scans demo_scans --open      (pick prepared scans from a list)
+
+--scans is a folder of scan zips. If it has an answers.json ({zip stem: text}), the radiologists' reading of a scan
+is shown only when the "Reveal" button is pressed; it is never given to the model."""
 from __future__ import annotations
 
 import argparse
@@ -15,12 +19,13 @@ import time
 import zipfile
 from pathlib import Path
 
+import cv2
 import numpy as np
 import pandas as pd
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from ich.data import SUBTYPES, list_dicoms, load_series, scan_headers  # noqa: E402
+from ich.data import SUBTYPES, list_dicoms, load_series, read_header  # noqa: E402
 from ich.evaluate import load_run  # noqa: E402
 from ich.infer import overlay, predict_with_cam, prepare  # noqa: E402
 
@@ -39,6 +44,14 @@ def collect_dicoms(files) -> list[str]:
         else:
             paths.append(str(p))
     return paths
+
+
+def read_headers(paths: list[str]) -> pd.DataFrame:
+    """Headers of one uploaded scan. Read in this process: worker processes are slow to start on Windows."""
+    rows = [r for r in map(read_header, paths) if r is not None and r["series_uid"]]
+    if not rows:
+        raise ValueError("No readable CT DICOM files were found in the upload.")
+    return pd.DataFrame(rows)
 
 
 def pick_series(hdr: pd.DataFrame) -> pd.DataFrame:
@@ -60,6 +73,7 @@ def make_analyser(run_dir: str, seg_run: str | None = None):
     model, cfg = load_run(Path(run_dir), device)
     met = json.loads((Path(run_dir) / "metrics.json").read_text())
     T, thr = met["temperature"], met["threshold"]
+    thr_cal = float(1 / (1 + np.exp(-np.log(thr / (1 - thr)) / T)))      # same cut-off on the calibrated scale
     outliner = None
     if seg_run:
         from ich.seg_app import BleedOutliner
@@ -68,8 +82,8 @@ def make_analyser(run_dir: str, seg_run: str | None = None):
     def analyse(files):
         paths = collect_dicoms(files)
         if not paths:
-            return "Upload a zip of DICOM files or several .dcm files.", None, None, None, "", None, []
-        hdr = pick_series(scan_headers(paths, workers=2))
+            raise ValueError("Upload a zip of DICOM files or several .dcm files.")
+        hdr = pick_series(read_headers(paths))
         vol, spacing, orig_px = load_series(hdr)
         warnings = []
         if not 2.0 <= spacing <= 7.5:
@@ -78,23 +92,26 @@ def make_analyser(run_dir: str, seg_run: str | None = None):
             warnings.append(f"only {len(vol)} slices: may not cover the whole head")
         t0 = time.perf_counter()
         x, mask, v = prepare(vol, cfg)
-        p_scan, p_slice, _, std = predict_with_cam(model, x, mask, device, cam_slices=[], mc_dropout=10)
-        top = list(np.argsort(-p_slice)[:3])
-        _, _, cams, _ = predict_with_cam(model, x, mask, device, cam_slices=top)
+        p_scan, p_slice, cams, std = predict_with_cam(model, x, mask, device, mc_dropout=10, cam_top=3)
+        top = list(cams) or [int(k) for k in np.argsort(-p_slice)[:3]]
         ms = 1000 * (time.perf_counter() - t0)
         logit_any = np.log(p_scan[0] / (1 - p_scan[0] + 1e-8) + 1e-8)
         p_cal = float(1 / (1 + np.exp(-logit_any / T)))
         flag = "SUSPECTED HAEMORRHAGE: prioritise for review" if p_scan[0] >= thr else "No haemorrhage flagged"
         unc = "high" if (std or 0) > 0.15 or abs(p_scan[0] - thr) < 0.05 else "low"
-        md = [DISCLAIMER, f"### {flag}",
-              f"- Calibrated probability of any bleed: **{p_cal:.1%}** (operating threshold tuned for ≥90% sensitivity)",
+        scanner = " ".join(s for s in (hdr["manufacturer"].iloc[0], hdr["model"].iloc[0]) if s) or "scanner not recorded"
+        md = [f"### {flag}",
+              f"- Calibrated probability of any bleed: **{p_cal:.1%}** (flagged from {thr_cal:.0%}, a cut-off set on RSNA validation for ≥90% sensitivity)",
               f"- Uncertainty: **{unc}** (MC-dropout std {std:.3f})",
-              f"- Scan: {len(vol)} slices, {spacing:.2f} mm spacing, {hdr['manufacturer'].iloc[0]} {hdr['model'].iloc[0]}",
+              f"- Scan: {len(vol)} slices, {spacing:.2f} mm spacing, {scanner}",
               f"- Inference time incl. explanations: {ms:.0f} ms on {device.type}"]
+        if p_scan[0] < thr:
+            md.append("- Not flagged, so the heat maps only show the highest-scoring slices. They are not findings.")
         md += [f"- ⚠️ {w}" for w in warnings]
         sub = {s: float(p_scan[i]) for i, s in enumerate(SUBTYPES) if i}
-        fig, ax = plt.subplots(figsize=(6, 2.2))
-        ax.plot(p_slice, "o-", ms=3); ax.axhline(thr, ls="--", c="r", lw=1)
+        plt.close("all")
+        fig, ax = plt.subplots(figsize=(9, 2.2))
+        ax.plot(p_slice, "o-", ms=3); ax.axhline(thr, ls="--", c="r", lw=1, label="flag cut-off"); ax.legend(loc="upper right", fontsize=8)
         ax.set_xlabel("slice (inferior → superior)"); ax.set_ylabel("P(bleed)"); ax.set_ylim(0, 1); fig.tight_layout()
         gallery = [(overlay(v[k], cams.get(k)), f"slice {k}: p={p_slice[k]:.2f}") for k in top]
         seg_md, seg_table, seg_gallery = "", None, []
@@ -109,28 +126,86 @@ def make_analyser(run_dir: str, seg_run: str | None = None):
                                  "### Segmentation: no bleed region above the size cut-off",
                                  "Outlines come from a separate U-Net trained on 76 BHSD scans; volumes are rough "
                                  "estimates. " + legend_markdown()] + [f"- ⚠️ {w}" for w in notes])
-        return "\n".join(md), sub, fig, gallery, seg_md, seg_table, seg_gallery
+        view = {"img": [cv2.resize(overlay(s, None), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC) for s in v], "p": [float(q) for q in p_slice], "top": int(top[0])}
+        return "\n".join(md), sub, fig, gallery, seg_md, seg_table, seg_gallery, view
 
     return analyse
 
 
-def build(run_dir: str, seg_run: str | None = None):
+def find_scans(folder: str | None) -> tuple[dict[str, str], dict[str, str]]:
+    """Prepared scans as {name: zip path} plus the reference readings {name: text} from answers.json, if present."""
+    if not folder:
+        return {}, {}
+    root = Path(folder)
+    if not root.is_dir():
+        raise SystemExit(f"--scans folder not found: {root.resolve()}")
+    ans = root / "answers.json"
+    answers = json.loads(ans.read_text(encoding="utf-8")) if ans.exists() else {}
+    zips = {p.stem: str(p) for p in root.glob("*.zip")}
+    order = [n for n in answers if n in zips] + sorted(set(zips) - set(answers))
+    return {n: zips[n] for n in order}, answers
+
+
+def build(run_dir: str, seg_run: str | None = None, scans_dir: str | None = None):
     import gradio as gr
     analyse = make_analyser(run_dir, seg_run)
+    scans, answers = find_scans(scans_dir)
+
+    def show_slice(view, k):
+        if not view:
+            return None, ""
+        k = min(int(k), len(view["img"]) - 1)
+        return view["img"][k], f"Slice {k} of 0-{len(view['img']) - 1}, P(bleed on this slice) = **{view['p'][k]:.2f}**"
+
+    def run(choice, files):
+        """An uploaded file wins over the list, so a new scan can be dropped in at any time."""
+        src = files or ([scans[choice]] if choice in scans else None)
+        name = "uploaded scan" if files else (choice or "")
+        try:
+            *out, view = analyse(src)
+        except Exception as e:                       # keep the app usable after a bad file
+            raise gr.Error(f"Could not analyse this scan: {e}") from e
+        img, cap = show_slice(view, view["top"])
+        slider = gr.Slider(0, len(view["img"]) - 1, value=view["top"], step=1, interactive=True)
+        return [f"## Result for {name}\n" + out[0], *out[1:], view, slider, img, cap, "" if files else choice, ""]
+
+    def reveal(name):
+        if not name:
+            return "No reference reading: this scan was uploaded, or nothing has been analysed yet."
+        return "### Radiologists' reading\n" + answers.get(name, "Not available for this scan.")
+
     with gr.Blocks(title="ICH triage (research)") as demo:
         gr.Markdown("# Intracranial haemorrhage triage on head CT (research prototype)\n" + DISCLAIMER)
-        inp = gr.File(file_count="multiple", label="DICOM files or a .zip of one scan")
+        view, done = gr.State(None), gr.State("")
+        with gr.Row():
+            pick = gr.Dropdown(list(scans), label="Prepared scan", value=next(iter(scans), None), visible=bool(scans))
+            inp = gr.File(file_count="multiple", label="Or upload DICOM files / a .zip of one scan", height=140)
         btn = gr.Button("Analyse", variant="primary")
-        out_md = gr.Markdown(); out_lab = gr.Label(label="Subtype probabilities (uncalibrated)", num_top_classes=5)
-        out_plot = gr.Plot(label="Per-slice score"); out_gal = gr.Gallery(label="Most suspicious slices with Grad-CAM", columns=3)
+        with gr.Row():
+            with gr.Column():
+                out_md = gr.Markdown()
+                out_lab = gr.Label(label="Subtype probabilities (uncalibrated)", num_top_classes=5, show_heading=False)
+            with gr.Column():
+                img = gr.Image(label="Scan (brain window)", height=440)
+                sl = gr.Slider(0, 1, value=0, step=1, label="Scroll through the slices", interactive=True)
+                cap = gr.Markdown()
+        out_plot = gr.Plot(label="Per-slice score")
+        out_gal = gr.Gallery(label="Most suspicious slices with Grad-CAM", columns=3)
         seg_md = gr.Markdown(); seg_tab = gr.Dataframe(label="Bleeds found (largest first)", visible=bool(seg_run))
         seg_gal = gr.Gallery(label="Bleed outlines on the slices with the most bleed", columns=3, visible=bool(seg_run))
-        btn.click(analyse, inp, [out_md, out_lab, out_plot, out_gal, seg_md, seg_tab, seg_gal])
+        rev = gr.Button("Reveal the radiologists' reading", visible=bool(answers))
+        rev_md = gr.Markdown()
+        btn.click(run, [pick, inp], [out_md, out_lab, out_plot, out_gal, seg_md, seg_tab, seg_gal, view, sl, img, cap,
+                                     done, rev_md])
+        sl.input(show_slice, [view, sl], [img, cap], show_progress="hidden")
+        rev.click(reveal, done, rev_md)
     return demo
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--run", required=True); ap.add_argument("--share", action="store_true")
     ap.add_argument("--seg-run", default=None, help="segmentation run folder (best.pt + cuts.json) for bleed outlines")
+    ap.add_argument("--scans", default=None, help="folder of scan zips to offer in a list")
+    ap.add_argument("--open", action="store_true", help="open the app in the browser when it is ready")
     a = ap.parse_args()
-    build(a.run, a.seg_run).launch(share=a.share)
+    build(a.run, a.seg_run, a.scans).launch(share=a.share, inbrowser=a.open)
